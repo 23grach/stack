@@ -1,6 +1,6 @@
 # Report template
 
-Commands here are examples, not a required stack. The reply is only this report, starting with the verdict line. Columns: Sev, What's wrong, How to fix it. List only problems. Sort by severity: Critical, High, Medium, Low. Write each problem and fix in short sentences a non-specialist can follow. File names and commands stay in code spans. When one fix also solves another problem, put both in that row.
+Commands here are examples, not a required stack. The reply is only this report, starting with the verdict line. Columns: Sev, What's wrong, How to fix it. List only problems. Sort by severity: Critical, High, Medium, Low. No scores or other metrics in review mode. Write each problem and fix in short sentences a non-specialist can follow. File names and commands stay in code spans. When one fix also solves another problem, put both in that row.
 
 ## EXAMPLE DATA
 
@@ -33,7 +33,7 @@ Fictional `acme-notes`. Do not copy it.
 
 ### Fix mode
 
-Add this only after the named rows are changed. Say what changed. If the done command fails, say that the row was reverted.
+Add this only after the named rows are changed. Say what changed, and for a refactor whether the code got simpler. If the done command fails, or a refactor did not get simpler, say that the row was reverted.
 
 `HEAD before: a1b2c3d · branch: review-fixes · after: e4f5g6h · done command: pass`
 

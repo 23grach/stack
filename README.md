@@ -13,7 +13,7 @@ Stack is a growing set of skills you can add to any coding agent, like Claude Co
 
 ## Skills
 
-- [codebase-review](skills/codebase-review/SKILL.md) checks how easy your repo is for an agent to work in, and tells you what to fix.
+- [codebase-review](skills/codebase-review/SKILL.md) checks agent-readiness and refactoring quality, and tells you what to fix.
 
 ## Install
 
