@@ -1,9 +1,0 @@
-{
-  "name": "stack",
-  "displayName": "Stack",
-  "description": "Agent-agnostic skills for reviewing codebases and design systems.",
-  "version": "0.1.0",
-  "author": {
-    "name": "Pavel Grachev"
-  }
-}
