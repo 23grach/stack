@@ -13,8 +13,8 @@ Stack is a growing set of skills you can add to any coding agent, like Claude Co
 
 ## Skills
 
-- [codebase-review](plugins/stack/skills/codebase-review/SKILL.md) checks agent-readiness and refactoring quality, and tells you what to fix.
-- [design-system-review](plugins/stack/skills/design-system-review/SKILL.md) checks tokens, components, motion, and shared UI logic, and tells you what to standardize.
+- [codebase-review](skills/codebase-review/SKILL.md) checks agent-readiness and refactoring quality, and tells you what to fix.
+- [design-system-review](skills/design-system-review/SKILL.md) checks tokens, components, motion, and shared UI logic, and tells you what to standardize.
 
 ## Install
 
