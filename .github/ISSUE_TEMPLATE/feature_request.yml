@@ -1,0 +1,19 @@
+name: Feature request
+description: Suggest a new skill or an improvement to an existing one
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe the workflow you want and what gets in the way today.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Suggested skill or change
+      description: How you expect it to work, if you have an idea in mind.
+    validations:
+      required: false

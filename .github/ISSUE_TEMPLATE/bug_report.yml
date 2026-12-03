@@ -1,0 +1,43 @@
+name: Bug report
+description: Report a skill, prompt, or install issue
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Plain description of the bug and what you expected instead.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: skill
+    attributes:
+      label: Skill
+      options:
+        - codebase-review
+        - design-system-review
+        - Install / README
+        - Other
+    validations:
+      required: true
+
+  - type: dropdown
+    id: agent
+    attributes:
+      label: Agent
+      options:
+        - Cursor
+        - Claude Code
+        - Codex
+        - Other
+    validations:
+      required: false
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      description: Steps that trigger the issue.
+    validations:
+      required: false

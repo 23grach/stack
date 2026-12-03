@@ -1,0 +1,18 @@
+# Stack
+
+Skills live under `skills/<skill-name>/` (`SKILL.md` plus optional `references/`). The repo root holds only `README.md`, `LICENSE`, `AGENTS.md`, `CLAUDE.md` (which loads this file), `skills/`, and `.github/`.
+
+## Rules
+
+- Agent-agnostic plain markdown skills. No vendor-only features or plugin wrappers.
+- Keep `SKILL.md` slim and light on tokens. Put templates, examples, and long checklists in `references/`.
+- Keep rules and examples stack-agnostic so any codebase can use them.
+- Keep `README.md` minimal (`# Stack`, `npx skills add 23grach/stack`, brief skill list).
+- No comments in YAML or config files.
+
+## Commits
+
+- A commit title is a short imperative under 65 characters, with no conventional-commit prefix (`feat:`, `fix:`, etc.) and no trailing period.
+- A blank line follows, then one or two plain sentences on what changed in the code.
+- Commits and pull requests carry no co-author trailers and no AI, Claude, or bot credits.
+- Pull request titles and descriptions follow the same format.
