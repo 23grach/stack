@@ -38,7 +38,7 @@ Used only to pick a severity. They are not rows.
 ## Rubric
 
 1. **Nearest sample.** Agents copy the nearest, most frequent example, so keep one current sample next to the work. Delete leftover APIs, compatibility wrappers, unused fallback paths, and stub files. Weak: a stale or competing copy sits beside it, or a leftover API, wrapper, unused fallback, or stub remains. A vendored or locked copy counts only where it disagrees with the repo's rules.
-2. **Exact names and error strings.** Functions, variables, and errors need unique names, not `utils`, `helpers`, or `Card2`. Console output, and UI copy if any, needs a stable phrase. Weak: a generic name, or an error with no stable phrase.
+2. **Exact names and error strings.** Functions, variables, and errors need unique names, not `utils`, `helpers`, or `Card2`. Console output, and UI copy if any, needs a stable phrase. A failure stays visible. Weak: a generic name, an error with no stable phrase, or a failure hidden by an empty catch or an ignored error result.
 3. **Names are the map.** Folder, file, and symbol names should show where a feature lives. Use the same words in the feature name, files, functions, and UI copy, if any. Weak: the names do not match the words used to ask for it.
 4. **Lean searchable tree.** A hit enters context even if the file stays closed. Keep generated files, build output, logs, large data, old exports, and second experiments out. A committed file is still searched. Count committed generated files by count and bytes, including raster derivatives and visual-test baselines. Weak: that noise is committed.
 5. **File size.** Count source, tests, and styles, if any. Skip docs, generated or data files, lockfiles, fixtures, and snapshots. Good under 250, Mixed at 250–400 or for a minority over 400, Weak only when widespread.
@@ -54,7 +54,7 @@ Used only to pick a severity. They are not rows.
 15. **Non-interactive commands.** N/A when the repo has no CLI or scripts. Every input is a flag, not a prompt. A CLI's `--help` includes an example. When a command rejects input, the error prints the working command. A destructive command has a dry-run or a flag that skips the confirmation. Weak: a command prompts, a CLI's `--help` has no example, an error omits the working command, or a destructive command cannot run without a prompt.
 16. **Low reader load.** A reader should quickly see where a value comes from and what changes it. Leftover APIs and stubs are practice 1. Weak: a one-caller wrapper only forwards the call, a layer only passes through, or mutable state is hidden.
 17. **Model the domain.** Replace a growing chain of conditions, or booleans that must stay in sync, with a type, a map, or a state machine. Delete that complexity instead of moving it. A forbidden state with no branching is practice 8. Weak: those branches or paired flags keep growing, or a change only rearranges them.
-18. **Tests check behavior.** A test should check what a caller can see. Weak: the test mocks everything, asserts the order of private calls, or mirrors the implementation so a refactor breaks it.
+18. **Tests check behavior.** A test should check what a caller can see. Weak: the test mocks everything, asserts the order of private calls, or mirrors the implementation so a refactor breaks it, or it fakes a pass by replacing the thing under test (only watching it is fine), sleeping, polling, retrying, or lengthening a timeout instead of waiting on the real event, putting an assertion behind a branch that can skip, or changing an imported module instead of passing inputs in.
 19. **Safe to re-run.** A script, job, or migration that writes state is safe to run again, and safe to recover after it stops halfway. A stale lock, temp file, or half-written result is recognizable. N/A when the repo has none. Weak: a second run applies the change twice, or a crash leaves state that looks finished.
 
 ## Severity
@@ -65,7 +65,7 @@ High: any other Weak. Medium: Mixed across several files. Low: Mixed in one plac
 
 ## Report
 
-Each distinct problem is one row: Sev, What's wrong, How to fix it. No practice names. No Good or N/A rows. No scores or other metrics in review mode. Never list the same problem twice. If one row's fix also fixes another problem, fold that problem into the fixing row.
+Each distinct problem is one row: Sev, What's wrong, How to fix it. In How to fix it, name the concrete alternative, not only a restatement of what is wrong. No practice names. No Good or N/A rows. No scores or other metrics in review mode. Never list the same problem twice. If one row's fix also fixes another problem, fold that problem into the fixing row.
 
 Below the table, a short detail section only for Critical and High. Head each with a short problem title, then Evidence (`file:line` where possible) and Change. Medium and Low get no detail section.
 

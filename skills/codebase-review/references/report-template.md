@@ -1,6 +1,6 @@
 # Report template
 
-Commands here are examples, not a required stack. The reply is only this report, starting with the verdict line. Columns: Sev, What's wrong, How to fix it. List only problems. Sort by severity: Critical, High, Medium, Low. No scores or other metrics in review mode. Write each problem and fix in short sentences a non-specialist can follow. File names and commands stay in code spans. When one fix also solves another problem, put both in that row.
+Commands here are examples, not a required stack. The reply is only this report, starting with the verdict line. Columns: Sev, What's wrong, How to fix it. In How to fix it, name the concrete alternative, not only a restatement of what is wrong. List only problems. Sort by severity: Critical, High, Medium, Low. No scores or other metrics in review mode. Write each problem and fix in short sentences a non-specialist can follow. File names and commands stay in code spans. When one fix also solves another problem, put both in that row.
 
 ## EXAMPLE DATA
 
