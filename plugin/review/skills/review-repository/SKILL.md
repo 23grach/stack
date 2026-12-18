@@ -1,5 +1,5 @@
 ---
-name: improve-repository
+name: review-repository
 description: Use when writing or restyling a GitHub repo's README, description, topics or license, or cleaning up repo leftovers.
 ---
 

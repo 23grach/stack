@@ -1,6 +1,6 @@
 {
-  "name": "stack",
-  "displayName": "Stack",
+  "name": "review",
+  "displayName": "Review",
   "version": "0.1.0",
   "description": "Plain markdown skills that teach coding agents to work better in your projects.",
   "author": {

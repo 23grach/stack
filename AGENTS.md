@@ -1,10 +1,10 @@
 # Stack
 
-Skills live under `skills/<skill-name>/` (`SKILL.md` plus optional `references/`). The repo root holds only `README.md`, `LICENSE`, `AGENTS.md`, `CLAUDE.md` (which loads this file), `skills/`, and `.github/`.
+Skills live under `plugin/review/skills/<skill-name>/` (`SKILL.md` plus optional `references/`). The repo root holds only `README.md`, `LICENSE`, `AGENTS.md`, `CLAUDE.md` (which loads this file), `skills.sh.json`, `.cursor-plugin/`, `plugin/`, and `.github/`.
 
 ## Rules
 
-- Agent-agnostic plain markdown skills. No vendor-only features or plugin wrappers.
+- Agent-agnostic plain markdown skills. No vendor-only features.
 - Keep `SKILL.md` slim and light on tokens. Put templates, examples, and long checklists in `references/`.
 - Keep rules and examples stack-agnostic so any codebase can use them.
 - Keep `README.md` minimal (`# Stack`, `npx skills add 23grach/stack`, brief skill list).
