@@ -15,6 +15,7 @@ Stack is a growing set of skills you can add to any coding agent, like Claude Co
 
 - [codebase-review](skills/codebase-review/SKILL.md) checks agent-readiness and refactoring quality, and tells you what to fix.
 - [design-system-review](skills/design-system-review/SKILL.md) checks tokens, components, motion, and shared UI logic, and tells you what to standardize.
+- [repo-polish](skills/repo-polish/SKILL.md) brings a GitHub repo's README, description, topics, and license to one plain layout, and finds leftovers to clean up.
 
 ## Install
 
