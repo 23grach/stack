@@ -13,9 +13,9 @@ Stack is a growing set of skills you can add to any coding agent, like Claude Co
 
 ## Skills
 
-- [codebase-review](skills/codebase-review/SKILL.md) checks agent-readiness and refactoring quality, and tells you what to fix.
-- [design-system-review](skills/design-system-review/SKILL.md) checks tokens, components, motion, and shared UI logic, and tells you what to standardize.
-- [repo-polish](skills/repo-polish/SKILL.md) brings a GitHub repo's README, description, topics, and license to one plain layout, and finds leftovers to clean up.
+- [improve-codebase](skills/improve-codebase/SKILL.md) checks agent-readiness and refactoring quality, and tells you what to fix.
+- [improve-design-system](skills/improve-design-system/SKILL.md) checks tokens, components, motion, and shared UI logic, and tells you what to standardize.
+- [improve-repository](skills/improve-repository/SKILL.md) brings a GitHub repo's README, description, topics, and license to one plain layout, and finds leftovers to clean up.
 
 ## Install
 
@@ -25,5 +25,5 @@ npx skills add 23grach/stack
 
 ## How to use
 
-1. Ask your agent for the job by the skill's name, like "Review this repo with codebase-review."
+1. Ask your agent for the job by the skill's name, like "Review this repo with improve-codebase."
 2. The agent follows the skill and gives you the result.

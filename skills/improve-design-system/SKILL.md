@@ -1,5 +1,5 @@
 ---
-name: design-system-review
+name: improve-design-system
 description: Audits a UI design system (tokens, components, motion, and shared UI logic) and proposes changes without editing the target. Use it to clean that system up, before a redesign or refactor, or to spot visual and behavioral drift across screens.
 ---
 
