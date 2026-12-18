@@ -1,5 +1,5 @@
 ---
-name: improve-codebase
+name: review-codebase
 description: Reviews a repository for agent-readiness and refactoring quality, and proposes changes without editing the target. Covers instruction files, naming, layout, dead paths, state, checks, and code shape.
 ---
 

@@ -1,6 +1,6 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "stack",
+  "name": "review",
   "version": "0.1.0",
   "description": "Plain markdown skills that teach coding agents to work better in your projects.",
   "author": {

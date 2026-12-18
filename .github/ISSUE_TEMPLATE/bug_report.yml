@@ -15,8 +15,9 @@ body:
     attributes:
       label: Skill
       options:
-        - improve-codebase
-        - improve-design-system
+        - review-codebase
+        - review-design-system
+        - review-repository
         - Install / README
         - Other
     validations:
