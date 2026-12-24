@@ -1,0 +1,13 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "writing",
+  "version": "0.1.0",
+  "description": "Plain markdown skills that turn complex findings and replies into simple, scannable writing.",
+  "author": {
+    "name": "Pavel Grachev"
+  },
+  "homepage": "https://github.com/23grach/stack",
+  "repository": "https://github.com/23grach/stack",
+  "license": "MIT",
+  "keywords": ["agents", "ai", "coding", "markdown", "skills", "writing"]
+}
