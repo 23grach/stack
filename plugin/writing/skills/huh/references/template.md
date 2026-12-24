@@ -1,10 +1,10 @@
 # Template and examples
 
-The reply has three parts in order: verdict line, 4-column table, and one-line next step. Columns: `Priority`, `What's wrong`, `How to fix it`, `What will change`. Sort rows from most urgent to least urgent. Reserve `🔴 Fix first` for the top urgent or high-impact rows so red stays meaningful. Keep every sentence to one idea and at most 15 words.
+The reply has up to three parts in order: verdict line, body (4-column table or short bullet points), and an optional one-line next step. Pick the format that is faster to scan. Sort ranked items from most urgent to least urgent. Reserve `🔴 Fix first` for the top urgent or high-impact items so red stays meaningful. Keep every sentence to one idea and at most 15 words.
 
-## Example 1: product optimization report
+## Example 1: table (product optimization report)
 
-Fictional `pulse-board` app. Do not copy it.
+Use a table when triaging multiple findings across categories. Fictional `pulse-board` app. Do not copy it.
 
 > **Verdict:** 🔴 Big boards freeze the screen and closed tabs leak memory. Fix the red rows first.
 
@@ -18,7 +18,9 @@ Fictional `pulse-board` app. Do not copy it.
 
 Pick row numbers to work on, or start with the 🔴 rows.
 
-## Example 2: restating a dense technical reply
+## Example 2: bullet points (restating a dense technical reply)
+
+Use short bullet points when simplifying a dense answer or listing a few straightforward points.
 
 ### Before
 
@@ -28,10 +30,8 @@ Pick row numbers to work on, or start with the 🔴 rows.
 
 > **Verdict:** 🔴 Checkout traffic is stalling the whole site. Free database connections before calling payments first.
 
-| Priority | What's wrong | How to fix it | What will change |
-|---|---|---|---|
-| 🔴 Fix first | Checkout holds a database slot while waiting for payments. Traffic spikes block other pages. | Release the database slot before calling the payment service. | Other pages stay online during checkout traffic spikes. |
-| 🔴 Fix first | Failed payment notifications retry right away in a tight loop. That overloads the server. | Add a growing wait between retries. | Failed notifications stop piling onto traffic spikes. |
-| 🟡 Fix next | Checkout pauses each request while writing logs to disk. | Write logs in the background instead of blocking the request. | Checkout responds faster when many people pay at once. |
+- 🔴 **Fix first:** Checkout holds a database slot while waiting for payments. Release it first so other pages stay online during spikes.
+- 🔴 **Fix first:** Failed payment notifications retry right away in a tight loop. Add a growing wait so they stop overloading the server.
+- 🟡 **Fix next:** Checkout pauses while writing logs to disk. Write logs in the background so checkout stays fast under load.
 
-Pick row numbers to work on, or start with the 🔴 rows.
+Pick items to work on, or start with the 🔴 ones.
