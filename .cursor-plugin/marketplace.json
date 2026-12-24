@@ -4,13 +4,18 @@
   "metadata": {
     "description": "Plain markdown skills that teach coding agents to work better in your projects.",
     "version": "0.1.0",
-    "pluginRoot": "plugin"
+    "pluginRoot": "plugins"
   },
   "plugins": [
     {
       "name": "review",
       "source": "review",
       "description": "Plain markdown skills that teach coding agents to work better in your projects."
+    },
+    {
+      "name": "writing",
+      "source": "writing",
+      "description": "Plain markdown skills that turn complex findings and replies into simple, scannable writing."
     }
   ]
 }

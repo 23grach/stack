@@ -18,6 +18,7 @@ body:
         - review-codebase
         - review-design-system
         - review-repository
+        - huh
         - Install / README
         - Other
     validations:
