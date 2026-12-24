@@ -13,10 +13,10 @@ Stack is a growing set of skills you can add to any coding agent, like Claude Co
 
 ## Skills
 
-- [review-codebase](plugin/review/skills/review-codebase/SKILL.md) checks agent-readiness and refactoring quality, and tells you what to fix.
-- [review-design-system](plugin/review/skills/review-design-system/SKILL.md) checks tokens, components, motion, and shared UI logic, and tells you what to standardize.
-- [review-repository](plugin/review/skills/review-repository/SKILL.md) brings a GitHub repo's README, description, topics, and license to one plain layout, checks features, settings, and templates, and finds leftovers to clean up.
-- [huh](plugin/writing/skills/huh/SKILL.md) turns audits, research reports, and dense replies into plain language, using a simple table or short bullet points.
+- [review-codebase](plugins/review/skills/review-codebase/SKILL.md) checks agent-readiness and refactoring quality, and tells you what to fix.
+- [review-design-system](plugins/review/skills/review-design-system/SKILL.md) checks tokens, components, motion, and shared UI logic, and tells you what to standardize.
+- [review-repository](plugins/review/skills/review-repository/SKILL.md) brings a GitHub repo's README, description, topics, and license to one plain layout, checks features, settings, and templates, and finds leftovers to clean up.
+- [huh](plugins/writing/skills/huh/SKILL.md) turns audits, research reports, and dense replies into plain language, using a simple table or short bullet points.
 
 ## Install
 

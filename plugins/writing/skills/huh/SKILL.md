@@ -20,21 +20,22 @@ See `references/template.md` for table and bullet examples.
 
 ## Output
 
-Return only these three parts, in this order:
+Return up to these three parts, in this order:
 
 1. **Verdict.** Start with `> **Verdict:**` followed by one or two short sentences naming the main point or biggest problem, and the best first step if action is needed. Prefix with `🔴` when an urgent problem needs attention first.
 2. **Body (table or bullets).** Pick whichever format is faster to scan, or follow the format the user asks for. Never force a table when short bullets are easier to read.
-   - **Table.** Use the 4-column table (`Priority`, `What's wrong`, `How to fix it`, `What will change`) when triaging or comparing multiple findings, issues, or options where columns speed up scanning. Sort from most urgent to least urgent.
+   - **Table.** Use the 5-column table (`#`, `Priority`, `What's wrong`, `How to fix it`, `What will change`) when triaging or comparing multiple findings, issues, or options where columns speed up scanning. Sort from most urgent to least urgent.
+     - `#`. Row number (`1`, `2`, `3`...) so the user can pick rows by number.
      - `What's wrong`. The plain symptom and where it happens.
      - `How to fix it`. One concrete action, not a restatement of the problem.
      - `What will change`. The visible result for a person or the product (faster load, lower memory, fewer errors, clearer flow), not the internal code change.
-   - **Bullets.** Use short bullet points when bullets are clearer: restating a dense reply, explaining one problem, or listing a few straightforward points. Keep one point per bullet. Use priority markers when urgency matters.
+   - **Bullets.** Use short bullet points when bullets are clearer: restating a dense reply, explaining one problem, or listing a few straightforward points. Keep one point per bullet. When urgency matters, start each bullet with the same priority label (for example, `**🔴 Fix first.**`).
    - **Priority markers.** When ranking items, use only these three labels:
      - `🔴 Fix first`. Blocks users, causes crashes or data loss, or creates the biggest drag on speed, memory, or UX. Reserve red for the top urgent items so it stands out.
      - `🟡 Fix next`. Real friction or waste, not urgent.
      - `⚪ Later`. Small polish or nice-to-have cleanup.
    - One distinct problem or point per row or bullet. Never list the same problem twice. If one fix solves two problems, merge them into one item.
-3. **Next step.** When items need a decision or fix, end with one short line asking what to do next (for example: `Pick items to work on, or start with the 🔴 ones.`). Skip this line when simply explaining something with no open action.
+3. **Next step.** When items need a decision or fix, end with one short line asking what to do next (for example: `Pick row numbers to work on, or start with the 🔴 rows.`). Skip this line when simply explaining something with no open action.
 
 Do not add greetings, preamble, closing filler, or detail paragraphs below the body unless the user asks for them.
 

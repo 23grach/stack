@@ -4,7 +4,7 @@
   "metadata": {
     "description": "Plain markdown skills that teach coding agents to work better in your projects.",
     "version": "0.1.0",
-    "pluginRoot": "plugin"
+    "pluginRoot": "plugins"
   },
   "plugins": [
     {
