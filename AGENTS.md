@@ -1,6 +1,6 @@
 # Stack
 
-Skills live under `plugins/<plugin>/skills/<skill-name>/` (`SKILL.md` plus optional `references/`). The repo root holds only `README.md`, `LICENSE`, `AGENTS.md`, `CLAUDE.md` (which loads this file), `skills.sh.json`, `.cursor-plugin/`, `plugins/`, and `.github/`.
+Skills live under `plugins/<plugin>/skills/<skill-name>/` (`SKILL.md` plus optional `references/`). The repo root holds only `README.md`, `LICENSE`, `AGENTS.md`, `CLAUDE.md` (which loads this file), `skills.sh.json`, `.cursor-plugin/`, `.claude-plugin/`, `plugins/`, and `.github/`.
 
 ## Rules
 
