@@ -1,0 +1,36 @@
+{
+  "name": "stack",
+  "description": "Plain markdown skills that teach coding agents to work better in your projects.",
+  "version": "0.1.0",
+  "owner": {
+    "name": "Pavel Grachev"
+  },
+  "plugins": [
+    {
+      "name": "review",
+      "source": "./plugins/review",
+      "description": "Plain markdown skills that teach coding agents to work better in your projects.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Pavel Grachev"
+      },
+      "homepage": "https://github.com/23grach/stack",
+      "repository": "https://github.com/23grach/stack",
+      "license": "MIT",
+      "keywords": ["agents", "ai", "coding", "markdown", "skills"]
+    },
+    {
+      "name": "writing",
+      "source": "./plugins/writing",
+      "description": "Plain markdown skills that turn complex findings and replies into simple, scannable writing.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Pavel Grachev"
+      },
+      "homepage": "https://github.com/23grach/stack",
+      "repository": "https://github.com/23grach/stack",
+      "license": "MIT",
+      "keywords": ["agents", "ai", "coding", "markdown", "skills", "writing"]
+    }
+  ]
+}
