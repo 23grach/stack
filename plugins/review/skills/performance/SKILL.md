@@ -18,6 +18,6 @@ Load `references/checks.md`. Score only checks that apply. Cite `file:line`.
 
 ## Output
 
-When `review` calls this skill, return raw findings only. No full report wrapper.
+When `audit` calls this skill, return raw findings only. No full report wrapper.
 
 Follow the installed `huh` skill if present. If `huh` is not installed, write a simple plain report with zero emojis: `> **Verdict:**` (1-2 short sentences), a 5-column table (`#`, `Priority` = `Fix first` / `Fix next` / `Later`, `What's wrong`, `How to fix it`, `What will change`) with `file:line` evidence for `Fix first` items, a short `Needs human / device` list only if manual checks remain, and `Pick row numbers to work on, or start with the Fix first rows.`

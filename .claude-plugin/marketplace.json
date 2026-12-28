@@ -7,8 +7,8 @@
   },
   "plugins": [
     {
-      "name": "audit",
-      "source": "./plugins/audit",
+      "name": "review",
+      "source": "./plugins/review",
       "description": "Review projects and catch real issues before shipping.",
       "version": "0.1.0",
       "author": {

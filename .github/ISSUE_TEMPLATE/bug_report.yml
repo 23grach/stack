@@ -15,7 +15,7 @@ body:
     attributes:
       label: Skill
       options:
-        - review
+        - audit
         - huh
         - codebase
         - design

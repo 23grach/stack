@@ -10,8 +10,8 @@
   },
   "plugins": [
     {
-      "name": "audit",
-      "source": "audit",
+      "name": "review",
+      "source": "review",
       "description": "Review projects and catch real issues before shipping."
     },
     {

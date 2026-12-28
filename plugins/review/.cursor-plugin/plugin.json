@@ -1,6 +1,6 @@
 {
-  "name": "audit",
-  "displayName": "Audit",
+  "name": "review",
+  "displayName": "Review",
   "version": "0.1.0",
   "description": "Review projects and catch real issues before shipping.",
   "author": {
