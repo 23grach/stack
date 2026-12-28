@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "writing",
   "version": "0.1.0",
-  "description": "Plain markdown skills that turn complex findings and replies into simple, scannable writing.",
+  "description": "Write, edit, and simplify text into clear human language.",
   "author": {
     "name": "Pavel Grachev"
   },

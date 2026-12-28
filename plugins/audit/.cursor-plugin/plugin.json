@@ -2,13 +2,14 @@
   "name": "audit",
   "displayName": "Audit",
   "version": "0.1.0",
-  "description": "Plain markdown skills that review codebases, UI, accessibility, performance, security, and release readiness.",
+  "description": "Review projects and catch real issues before shipping.",
   "author": {
     "name": "Pavel Grachev"
   },
   "homepage": "https://github.com/23grach/stack",
   "repository": "https://github.com/23grach/stack",
   "license": "MIT",
+  "logo": "assets/logo.svg",
   "keywords": [
     "agents",
     "ai",

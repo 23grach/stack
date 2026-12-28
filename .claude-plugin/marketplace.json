@@ -9,7 +9,7 @@
     {
       "name": "audit",
       "source": "./plugins/audit",
-      "description": "Plain markdown skills that review codebases, UI, accessibility, performance, security, and release readiness.",
+      "description": "Review projects and catch real issues before shipping.",
       "version": "0.1.0",
       "author": {
         "name": "Pavel Grachev"
@@ -28,7 +28,7 @@
     {
       "name": "writing",
       "source": "./plugins/writing",
-      "description": "Plain markdown skills that turn complex findings and replies into simple, scannable writing.",
+      "description": "Write, edit, and simplify text into clear human language.",
       "version": "0.1.0",
       "author": {
         "name": "Pavel Grachev"

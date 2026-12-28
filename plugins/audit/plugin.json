@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "audit",
   "version": "0.1.0",
-  "description": "Plain markdown skills that review codebases, UI, accessibility, performance, security, and release readiness.",
+  "description": "Review projects and catch real issues before shipping.",
   "author": {
     "name": "Pavel Grachev"
   },
