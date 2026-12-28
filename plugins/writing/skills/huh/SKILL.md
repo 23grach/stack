@@ -1,7 +1,6 @@
 ---
 name: huh
 description: Use when the user asks for a plain-language report, an optimization or audit summary, or a simpler restatement of a dense technical reply.
-disable-model-invocation: true
 argument-hint: "[topic or file]"
 ---
 
