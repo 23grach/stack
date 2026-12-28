@@ -15,10 +15,18 @@ body:
     attributes:
       label: Skill
       options:
-        - review-codebase
-        - review-design-system
-        - review-repository
+        - review
         - huh
+        - codebase
+        - design
+        - accessibility
+        - performance
+        - motion
+        - ux
+        - seo
+        - release
+        - security
+        - repository
         - Install / README
         - Other
     validations:

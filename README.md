@@ -1,30 +1,20 @@
 # Stack
 
-Skills for AI coding agents.
-
-Stack is a growing set of skills you can add to any coding agent, like Claude Code, Cursor or Codex. Each skill teaches the agent one job it can do well in your project. Every skill is one folder with a plain markdown file, so it isn't tied to any one tool.
-
-## Features
-
-- Adds focused, ready-made jobs to your coding agent.
-- Works with any agent that reads skill folders.
-- Installs and updates with one command.
-- Plain markdown you can read and change.
-
-## Skills
-
-- [review-codebase](plugins/review/skills/review-codebase/SKILL.md) checks agent-readiness and refactoring quality, and tells you what to fix.
-- [review-design-system](plugins/review/skills/review-design-system/SKILL.md) checks tokens, components, motion, and shared UI logic, and tells you what to standardize.
-- [review-repository](plugins/review/skills/review-repository/SKILL.md) brings a GitHub repo's README, description, topics, and license to one plain layout, checks features, settings, and templates, and finds leftovers to clean up.
-- [huh](plugins/writing/skills/huh/SKILL.md) turns audits, research reports, and dense replies into plain language, using a simple table or short bullet points.
-
-## Install
-
 ```
 npx skills add 23grach/stack
 ```
 
-## How to use
+## Skills
 
-1. Ask your agent for the job by the skill's name, like "Review this repo with review-codebase."
-2. The agent follows the skill and gives you the result.
+- [review](plugins/audit/skills/review/SKILL.md) runs the applicable aspect skills and merges one plain-language report. Optional `code` or `design` limits the pass to that zone.
+- [huh](plugins/writing/skills/huh/SKILL.md) turns audits, research reports, and dense replies into plain language.
+- [codebase](plugins/audit/skills/codebase/SKILL.md) reviews codebase quality and AI-native readiness.
+- [design](plugins/audit/skills/design/SKILL.md) reviews tokens, components, UI craft, and theming.
+- [accessibility](plugins/audit/skills/accessibility/SKILL.md) reviews keyboard access, screen readers, focus, contrast, and reduced motion.
+- [performance](plugins/audit/skills/performance/SKILL.md) reviews runtime cost, loading, bundles, layout shift, and backend hot paths.
+- [motion](plugins/audit/skills/motion/SKILL.md) reviews motion design, interruption, and interaction timing.
+- [ux](plugins/audit/skills/ux/SKILL.md) reviews touch, viewport, form fields, copy, loading and error screens, and worst-case data.
+- [seo](plugins/audit/skills/seo/SKILL.md) reviews public pages, metadata, sharing, icons, and the launch path.
+- [release](plugins/audit/skills/release/SKILL.md) reviews secrets, debug leftovers, setup, scripts, and production builds.
+- [security](plugins/audit/skills/security/SKILL.md) reviews application and API security, access control, and trust boundaries.
+- [repository](plugins/audit/skills/repository/SKILL.md) drafts GitHub README, metadata, license, features, and leftover cleanup.

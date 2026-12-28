@@ -1,6 +1,8 @@
 {
   "name": "stack",
-  "owner": { "name": "Pavel Grachev" },
+  "owner": {
+    "name": "Pavel Grachev"
+  },
   "metadata": {
     "description": "Plain markdown skills that teach coding agents to work better in your projects.",
     "version": "0.1.0",
@@ -8,9 +10,9 @@
   },
   "plugins": [
     {
-      "name": "review",
-      "source": "review",
-      "description": "Plain markdown skills that teach coding agents to work better in your projects."
+      "name": "audit",
+      "source": "audit",
+      "description": "Plain markdown skills that review codebases, UI, accessibility, performance, security, and release readiness."
     },
     {
       "name": "writing",

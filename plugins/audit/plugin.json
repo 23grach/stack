@@ -1,13 +1,19 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "review",
+  "name": "audit",
   "version": "0.1.0",
-  "description": "Plain markdown skills that teach coding agents to work better in your projects.",
+  "description": "Plain markdown skills that review codebases, UI, accessibility, performance, security, and release readiness.",
   "author": {
     "name": "Pavel Grachev"
   },
   "homepage": "https://github.com/23grach/stack",
   "repository": "https://github.com/23grach/stack",
   "license": "MIT",
-  "keywords": ["agents", "ai", "coding", "markdown", "skills"]
+  "keywords": [
+    "agents",
+    "ai",
+    "coding",
+    "markdown",
+    "skills"
+  ]
 }

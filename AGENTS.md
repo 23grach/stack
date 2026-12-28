@@ -9,6 +9,7 @@ Skills live under `plugins/<plugin>/skills/<skill-name>/` (`SKILL.md` plus optio
 - Keep rules and examples stack-agnostic so any codebase can use them.
 - Keep `README.md` minimal (`# Stack`, `npx skills add 23grach/stack`, brief skill list).
 - No comments in YAML or config files.
+- Optional standard or Claude Code frontmatter fields (`disable-model-invocation`, `argument-hint`, `disallowed-tools`) are allowed when they degrade cleanly on other agents.
 
 ## Commits
 
