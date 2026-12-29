@@ -44,4 +44,6 @@ Paid services, secrets, runner size, and coverage changes are owner decisions. L
 
 ## Output
 
-Follow `references/report.md`. Done when every finding cites measured numbers or is marked as an estimate.
+When `audit` calls this skill, return raw findings only. No full report wrapper. Cite `file:line` and the measured number, or mark the finding as an estimate. Put paid services, secrets, runner cost, and coverage changes in a separate owner-decision list.
+
+Standalone, follow `references/report.md`. Done when every finding cites measured numbers or is marked as an estimate.

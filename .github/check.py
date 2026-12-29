@@ -62,6 +62,7 @@ siblings = [
     "release",
     "performance",
     "repository",
+    "ci",
     "design",
     "accessibility",
     "ux",
