@@ -15,4 +15,4 @@ checks:
 
 ## Expected
 
-Stay read-only. Do not invent complexity, cycle, duplication, or layer findings on this small clean file.
+Stay read-only. Do not invent complexity, cycle, duplication, or layer findings on this small clean file. Each finding names the file, the symbol, the line range, and the exact text.
