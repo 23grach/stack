@@ -1,6 +1,6 @@
 # Codebase checks
 
-Evaluate every numbered check. Record pass, fail, or n-a. Report only fails. Finding ID is `codebase-<n>-<path>[:symbol]`.
+Evaluate every numbered check. Record pass, fail, or n-a. Report only fails. Finding ID is `codebase-<n>-<path>[:symbol]`. Skip a check the tree cannot fail.
 
 Agents copy the nearest example, search the tree, and follow whatever the repo can check. Move a prose rule into structure, a type, a lint, a hook, or CI. Keep comments and instruction files for judgment the code cannot hold.
 
@@ -20,3 +20,9 @@ Agents copy the nearest example, search the tree, and follow whatever the repo c
 14. **Low reader load.** A one-caller wrapper that only forwards the call, a pass-through layer, or hidden mutable state is a finding.
 15. **Model the domain.** Replace a growing chain of conditions, or booleans that must stay in sync, with a type, a map, or a state machine.
 16. **Tests check behavior.** A test checks what a caller can see. Mocking everything, asserting private call order, sleeping, or skipping the assertion is a finding.
+17. **Complex function.** A long body, deep nesting, or many parameters is a finding. A boolean flag parameter that switches behavior is a finding.
+18. **Circular dependencies.** Modules that import each other, directly or through a chain, are a finding.
+19. **Duplicated code.** Copy-pasted blocks and a magic value repeated in several places are a finding. Item 6 covers a helper written twice.
+20. **Dead flags and branches.** A feature flag or branch that is always true or always false is a finding.
+21. **Mixed responsibilities.** A module that changes for unrelated reasons is a finding.
+22. **Layer boundary.** A module imports a layer it must not, or reaches into another module's internals. Skip when the repo has no layers.
