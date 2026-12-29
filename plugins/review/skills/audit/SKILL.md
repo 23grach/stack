@@ -67,7 +67,7 @@ Each subagent evaluates every numbered check and returns pass/fail/n-a per check
 
 1. Run applicable skills as described in Execution mode. Ask each to evaluate every numbered check and return pass/fail/n-a plus findings. On a re-run, pass the ledger IDs and limit new search to ledger items plus files changed since `commit`.
 2. Drop a finding with no evidence, no numbered check, or a taste claim. Keep the existing exempt list: centered modal origin, `linear` on a spinner, a long marketing intro, Tailwind v4 `hover:`.
-3. Deduplicate by ID. Fold the same root cause into one row by location plus cause, including across checks and skills. If one fix solves another row, fold it. Keep the higher severity on conflict. Record dropped IDs as aliases. Fold Lighthouse failures the same way.
+3. Rebuild every ID with the recipe in `references/ledger.md`. Deduplicate by ID. Fold the same root cause into one row by location plus cause, including across checks and skills. If one fix solves another row, fold it. Keep the higher severity on conflict. Record dropped IDs as aliases. Fold Lighthouse failures the same way.
 4. Prefer a cheap real run (read-only test, build, lint, or typecheck) over static guesses when verifying runtime behavior.
 5. Clearly mark any unproven runtime claim as a static-reading hypothesis rather than a confirmed runtime failure. Drop it unless a numbered check still has other evidence.
 6. Write `.audit/findings.md` as described in `references/ledger.md`. Then write the report as described in Output.

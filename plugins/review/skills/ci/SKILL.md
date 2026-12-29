@@ -15,7 +15,7 @@ Any CI, build, test, or deploy stack. Tool names in the checks are examples.
 
 Skip when the target has no CI, build, test, lint, or deploy path.
 
-Load `references/checks.md`, `references/ledger.md`, and `references/measure.md`. Evaluate every numbered check. Record pass, fail, or n-a. Report only fails. A finding needs evidence and a stable ID. Drop taste and "could be better".
+Load `references/checks.md`, `references/ledger.md`, and `references/measure.md`. Evaluate every numbered check. Record pass, fail, or n-a. Report only fails. Build each ID with the ledger recipe. A finding needs evidence and a stable ID. Drop taste and "could be better".
 
 ## Map
 

@@ -6,6 +6,8 @@ The only file a review skill may write in the target is `.audit/findings.md`. Do
 
 Every applicable skill evaluates EVERY numbered check in its `references/checks.md`. Record `pass`, `fail`, or `n-a` for each check. Do not sample. Report only fails. A skill-level skip still records every check as `n-a`.
 
+Fail only when the numbered condition is met and evidence exists. If the check needs live data and that data is unreadable, record `n-a`. Do not fail a check because a related check failed.
+
 ## Evidence
 
 A finding needs one of: `file:line`, a reproduction, tool output from lint, test, or typecheck, or a measured number. Drop taste and "could be better".
@@ -18,7 +20,18 @@ Report only a numbered check from the skill's `references/checks.md`. Prefer the
 
 `<skill>-<check#>-<path>[:symbol]`
 
-Path is repo-relative. Use `.` when the check is repo-wide. Do not put line numbers in the ID. Keep the same ID on every later run.
+Build the ID with this recipe. Do not invent another shape.
+
+- `path` is the repo-relative file that holds the evidence.
+- If that file is missing, `path` is the file that should hold it when that path is unique. Otherwise use `.`.
+- Use `.` for a repo-wide setting, topic list, or missing public artifact with no single source file.
+- Do not use a directory when a file holds the evidence.
+- `symbol` is a function, component, CSS custom property, or keyframes name in that file.
+- Do not invent tags such as `headers`, `cors`, `sitemap`, `canonical`, `svg`, or `manifest`.
+- One check on one path with no distinct symbol is one ID.
+- Two causes in one check stay two IDs only when `path` or `symbol` differs.
+- For a slow-test check, `path` is the test file with the largest measured duration. Ties take the lexicographically first path.
+- Do not put line numbers in the ID. Keep the same ID on every later run.
 
 ## One root cause
 
@@ -26,11 +39,13 @@ One root cause gets one ID. Dedupe across checks and skills by location plus cau
 
 ## Severity
 
+Apply this scale to every fail.
+
 - `high`: blocks ship, leaks a secret, breaks auth or access, loses data, crashes, or the check marks [Fix first].
 - `medium`: an evidenced fail of a concrete check condition, and not high.
 - `low`: an evidenced minor fail. Never blocks.
 
-Ambiguous, approximate, or taste items are `low` unless the check states an exact numeric rule. A hedged rule such as "about", "needs a reason", or a near miss on a preferred value is `low`. Examples: 13px vs 14px with no exact minimum in the check, 400ms vs 300ms when the check only asks for a reason.
+Ambiguous, approximate, or taste items are `low` unless the check states an exact numeric rule. A hedged rule such as "about", "needs a reason", or a near miss on a preferred value is `low`. A check that says motion over 300ms needs a reason is `low`. Examples: 13px vs 14px with no exact minimum in the check, 400ms vs 300ms when the check only asks for a reason.
 
 Report `high` and `medium` as fix. Put `low` on a separate minor list.
 
@@ -56,4 +71,4 @@ Then an aliases table when any ID was folded: alias, kept.
 
 ## Standalone
 
-When the ledger exists, a standalone skill follows the same rules. When it does not exist, still use the exhaustive pass, evidence, numbered checks, stable IDs, one root cause, and the severity scale. Write the ledger only when the target is a writable checkout.
+When the ledger exists, a standalone skill follows the same rules. When it does not exist, still use the exhaustive pass, evidence, numbered checks, the ID recipe, one root cause, and the severity scale. Write the ledger only when the target is a writable checkout.
