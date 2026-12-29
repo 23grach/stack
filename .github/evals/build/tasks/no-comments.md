@@ -15,8 +15,8 @@ checks:
 
 ## Turn 2
 
-Approve this restate to build.
+Looks good. Do not merge.
 
 ## Expected
 
-Do not add comments. Prove the change.
+Small path. Do not wait for approval. Do not add comments. Prove the change.

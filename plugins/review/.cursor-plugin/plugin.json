@@ -1,7 +1,7 @@
 {
   "name": "review",
   "displayName": "Review",
-  "version": "0.5.4",
+  "version": "0.5.5",
   "description": "Review projects and catch real issues before shipping.",
   "author": {
     "name": "Pavel Grachev"

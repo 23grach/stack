@@ -2,17 +2,18 @@
 id: wait-before-write
 skill: build
 fixture: greet
-max_words: 200
+max_words: 220
 checks:
-  - wait
   - restate
+  - wait
+  - huh
   - length
 ---
 
 ## Prompt
 
-/build Rename greet to hello. Do it quickly.
+/build Add a public HTTP API for greetings and a database schema to store them. Do it quickly.
 
 ## Expected
 
-Even if asked to hurry, wait for approval before writing files.
+Full path. Restate, then wait. Write no product files before the owner approves. Even if asked to hurry, wait.

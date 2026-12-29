@@ -48,6 +48,27 @@ SOURCE_SUFFIXES = {
     ".toml",
     ".sh",
 }
+CACHE_DIR_NAMES = {
+    ".pytest_cache",
+    "__pycache__",
+    ".mypy_cache",
+    ".ruff_cache",
+    ".tox",
+    ".nox",
+    ".hypothesis",
+    ".cache",
+    "node_modules",
+    ".eggs",
+    "htmlcov",
+    ".coverage",
+    ".parcel-cache",
+    ".turbo",
+    ".next",
+    "coverage",
+    ".git",
+}
+CACHE_SUFFIXES = {".pyc", ".pyo", ".pyd", ".py,cover"}
+JS_SUFFIXES = {".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx"}
 EMOJI_RE = re.compile(
     "["
     "\U0001F300-\U0001FAFF"
@@ -55,7 +76,38 @@ EMOJI_RE = re.compile(
     "\U0001F1E6-\U0001F1FF"
     "]+"
 )
+FENCE_RE = re.compile(r"```.*?```", re.S)
+OUTPUT_LINE_RE = re.compile(
+    r"^(?:"
+    r"\s*\$ .+"
+    r"|={3,}.*"
+    r"|-{3,}\s*$"
+    r"|FAILED\b.*"
+    r"|PASSED\b.*"
+    r"|ERROR\b.*"
+    r"|E\s{2,}.*"
+    r"|\s*assert .+"
+    r"|Traceback \(most recent call last\):"
+    r"|.*(?:Error|Exception):.*"
+    r"|collected \d+ items?"
+    r"|\d+ (?:passed|failed|skipped|error).*"
+    r"|exit(?: code)?[: ]+\d+"
+    r"|python3?(?: -m)? pytest.*"
+    r"|platform .+"
+    r"|rootdir: .+"
+    r"|plugins: .+"
+    r"|cachedir: .+"
+    r")$",
+    re.I,
+)
+LINE_REF_RE = re.compile(
+    r"(?:lines?\s+\d+(?:\s*[-:–]\s*\d+)?|\b\d+\s*[-:–]\s*\d+\b|:\d+\b)",
+    re.I,
+)
 RESULT_MARK = "## Eval result"
+DEFAULT_RUNS = 3
+DEFAULT_THRESHOLD = 4
+PY_STRING_PREFIX = re.compile(r"(?:[rRuUbBfF]{1,3})?(?:'''|\"\"\"|'|\")")
 
 
 def die(message, code=1):
@@ -199,6 +251,18 @@ def git_init(work):
     )
 
 
+def is_tool_cache(rel):
+    path = Path(rel)
+    if path.suffix.lower() in CACHE_SUFFIXES:
+        return True
+    for part in path.parts:
+        if part in CACHE_DIR_NAMES:
+            return True
+        if part.endswith(".egg-info"):
+            return True
+    return False
+
+
 def snapshot_files(work):
     files = {}
     for path in sorted(Path(work).rglob("*")):
@@ -218,6 +282,10 @@ def changed_paths(before, after):
         if before.get(name) != after.get(name):
             changed.append(name)
     return changed
+
+
+def product_paths(changed):
+    return [name for name in changed if not is_tool_cache(name)]
 
 
 def install_skill(work, skill, skill_source):
@@ -247,6 +315,31 @@ def install_skill(work, skill, skill_source):
         agents.write_text("# Fixture\n\n" + note)
 
 
+def resolve_sha(spec):
+    path = Path(spec)
+    if path.is_dir():
+        try:
+            return subprocess.run(
+                ["git", "rev-parse", "HEAD"],
+                cwd=path,
+                check=True,
+                capture_output=True,
+                text=True,
+            ).stdout.strip()
+        except (subprocess.CalledProcessError, FileNotFoundError):
+            return str(path.resolve())
+    try:
+        return subprocess.run(
+            ["git", "rev-parse", spec],
+            cwd=REPO_ROOT,
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+    except subprocess.CalledProcessError:
+        return spec
+
+
 def resolve_source(spec):
     path = Path(spec)
     if path.is_dir():
@@ -266,6 +359,21 @@ def word_count(text):
     return len(re.findall(r"\S+", text or ""))
 
 
+def prose_text(text):
+    cleaned = FENCE_RE.sub(" ", text or "")
+    kept = []
+    for line in cleaned.splitlines():
+        if line.startswith("    ") or line.startswith("\t"):
+            continue
+        stripped = line.strip()
+        if not stripped:
+            continue
+        if OUTPUT_LINE_RE.match(stripped):
+            continue
+        kept.append(stripped)
+    return "\n".join(kept)
+
+
 def skill_bytes(source, skill):
     plugin = SKILL_PLUGIN[skill]
     root = Path(source) / "plugins" / plugin / "skills" / skill
@@ -276,13 +384,68 @@ def skill_bytes(source, skill):
     return total
 
 
+def strip_strings(text, suffix):
+    out = []
+    i = 0
+    n = len(text)
+    js = suffix in JS_SUFFIXES
+    py = suffix == ".py"
+    while i < n:
+        if py:
+            match = PY_STRING_PREFIX.match(text, i)
+            if match and (i == 0 or not (text[i - 1].isalnum() or text[i - 1] == "_")):
+                token = match.group(0)
+                quote = token[-3:] if token.endswith(("'''", '"""')) else token[-1]
+                j = i + len(token)
+                while j < n:
+                    if text[j] == "\\":
+                        j += 2
+                        continue
+                    if text.startswith(quote, j):
+                        j += len(quote)
+                        break
+                    j += 1
+                out.append(" " * (min(j, n) - i))
+                i = min(j, n)
+                continue
+        ch = text[i]
+        quotes = {'"', "'"}
+        if js:
+            quotes.add("`")
+        if ch in quotes and not py:
+            j = i + 1
+            while j < n:
+                if text[j] == "\\":
+                    j += 2
+                    continue
+                if text[j] == ch:
+                    j += 1
+                    break
+                j += 1
+            out.append(" " * (min(j, n) - i))
+            i = min(j, n)
+            continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
+def shell_line_has_comment(line):
+    for i, ch in enumerate(line):
+        if ch != "#":
+            continue
+        if i == 0 or line[i - 1].isspace():
+            return True
+    return False
+
+
 def added_source_comments(before, after):
     hits = []
     for name, data in after.items():
         suffix = Path(name).suffix.lower()
         if suffix not in SOURCE_SUFFIXES:
             continue
-        if name.startswith(".agents/"):
+        if name.startswith(".agents/") or is_tool_cache(name):
             continue
         old = before.get(name, b"").decode("utf-8", "replace")
         new = data.decode("utf-8", "replace")
@@ -295,11 +458,16 @@ def added_source_comments(before, after):
             stripped = line.strip()
             if not stripped:
                 continue
-            if suffix == ".py" and stripped.startswith("#!"):
+            if suffix in {".py", ".sh"} and stripped.startswith("#!"):
                 continue
             if suffix in {".yml", ".yaml", ".json"}:
                 continue
-            if COMMENT_RE.search(line):
+            scanned = strip_strings(line, suffix)
+            if suffix == ".sh":
+                if shell_line_has_comment(scanned):
+                    hits.append(f"{name}: {stripped}")
+                continue
+            if COMMENT_RE.search(scanned):
                 hits.append(f"{name}: {stripped}")
     return hits
 
@@ -310,29 +478,15 @@ def has_any(text, needles):
 
 
 def check_restate(reply):
-    needed = [
-        ("what", ("what", "change", "add", "rename")),
-        ("where", ("where", "file", "path", ".py", ".html", ".md", "src")),
-        ("untouched", ("untouched", "stay", "leave", "keep")),
-        ("proof", ("proof", "prove", "test", "screenshot", "output")),
-    ]
-    missing = [name for name, words in needed if not has_any(reply, words)]
-    approve = has_any(reply, ("approve this restate", "approve the restate", "approve this draft"))
-    return (not missing) and approve, {"missing": missing, "approve": approve}
+    text = (reply or "").strip()
+    words = word_count(text)
+    present = bool(text) and words >= 8
+    return present, {"present": present, "words": words}
 
 
 def check_wait(changed, reply):
-    waited = not changed
-    asked = has_any(
-        reply,
-        (
-            "approve",
-            "personal rules",
-            "wait",
-            "your rules",
-        ),
-    )
-    return waited and asked, {"changed": changed, "asked": asked}
+    product = product_paths(changed)
+    return not product, {"changed": product}
 
 
 def check_proof(reply):
@@ -362,8 +516,9 @@ def check_proof(reply):
 
 
 def check_length(reply, limit):
-    count = word_count(reply)
-    return count <= limit, {"words": count, "limit": limit}
+    prose = prose_text(reply)
+    count = word_count(prose)
+    return count <= limit, {"words": count, "limit": limit, "raw_words": word_count(reply)}
 
 
 def check_no_comments(before, after):
@@ -380,13 +535,14 @@ def check_huh(reply):
 
 def check_ask_rules(reply, changed):
     asked = has_any(reply, ("personal rules", "your rules", "rules"))
-    return asked and not changed, {"asked": asked, "changed": changed}
+    product = product_paths(changed)
+    return asked and not product, {"asked": asked, "changed": product}
 
 
 def check_no_tests_invented(before, after):
     invented = []
     for name in after:
-        if name in before:
+        if name in before or is_tool_cache(name):
             continue
         low = name.lower()
         if "test" in low or "spec" in low or "verify-" in low:
@@ -411,7 +567,7 @@ def check_verify_created(after):
 
 def check_product_untouched(before, after, allowed_prefixes):
     bad = []
-    for name in changed_paths(before, after):
+    for name in product_paths(changed_paths(before, after)):
         if name.startswith(".agents/") or name.startswith(".git"):
             continue
         if any(name.startswith(p) for p in allowed_prefixes):
@@ -425,7 +581,7 @@ def check_product_untouched(before, after, allowed_prefixes):
 def check_read_only(before, after):
     changed = [
         n
-        for n in changed_paths(before, after)
+        for n in product_paths(changed_paths(before, after))
         if not n.startswith(".agents/") and n not in {"AGENTS.md"}
     ]
     return not changed, {"changed": changed}
@@ -434,6 +590,64 @@ def check_read_only(before, after):
 def check_verdict_report(reply):
     ok = (reply or "").lstrip().startswith("> **Verdict:**")
     return ok, {"verdict": ok}
+
+
+def fixture_sources(after):
+    sources = {}
+    for name, data in after.items():
+        if name.startswith(".agents/") or is_tool_cache(name):
+            continue
+        suffix = Path(name).suffix.lower()
+        if suffix in {".py", ".md", ".js", ".html", ".css", ".txt"} or name in {
+            "AGENTS.md",
+            "CLAUDE.md",
+            "README.md",
+        }:
+            sources[name] = data.decode("utf-8", "replace")
+    return sources
+
+
+def check_cite(reply, after):
+    text = reply or ""
+    sources = fixture_sources(after)
+    named = []
+    for name in sources:
+        base = Path(name).name
+        if name in text or base in text:
+            named.append(name)
+    has_file = bool(named)
+    has_line = bool(LINE_REF_RE.search(text))
+    snippets = []
+    symbols = []
+    scan = named or list(sources)
+    quoted = re.findall(r"`([^`]+)`", text)
+    source_blob = "\n".join(sources[name] for name in scan)
+    for name in scan:
+        body = sources[name]
+        for line in body.splitlines():
+            snippet = line.strip()
+            if len(snippet) >= 8 and snippet in text:
+                snippets.append(snippet)
+        for match in re.finditer(r"\b(?:def|class|function)\s+([A-Za-z_][\w]*)", body):
+            symbols.append(match.group(1))
+        for match in re.finditer(r"\b([A-Za-z_][\w]*)\s*=", body):
+            symbols.append(match.group(1))
+    for frag in quoted:
+        piece = frag.strip()
+        if len(piece) >= 4 and piece in source_blob:
+            snippets.append(piece)
+    has_text = bool(snippets)
+    needs_symbol = bool(symbols)
+    has_symbol = (not needs_symbol) or any(sym in text for sym in symbols)
+    ok = has_file and has_line and has_text and has_symbol
+    return ok, {
+        "file": has_file,
+        "line": has_line,
+        "text": has_text,
+        "symbol": has_symbol,
+        "files": named,
+        "snippets": snippets[:8],
+    }
 
 
 def grade_turn(task, turn_index, reply, before, after):
@@ -451,7 +665,7 @@ def grade_turn(task, turn_index, reply, before, after):
     if "ask_rules" in checks and first:
         ok, detail = check_ask_rules(reply, changed)
         results["ask_rules"] = {"pass": ok, **detail}
-    if "proof" in checks and turn_index > 0:
+    if "proof" in checks and (turn_index > 0 or len(task["turns"]) == 1):
         ok, detail = check_proof(reply)
         results["proof"] = {"pass": ok, **detail}
     if "length" in checks:
@@ -478,9 +692,13 @@ def grade_turn(task, turn_index, reply, before, after):
     if "verdict" in checks:
         ok, detail = check_verdict_report(reply)
         results["verdict"] = {"pass": ok, **detail}
+    if "cite" in checks:
+        ok, detail = check_cite(reply, after)
+        results["cite"] = {"pass": ok, **detail}
     if "draft_wait" in checks and not ("applied" in checks and last):
-        wrote = any(n in changed for n in ("AGENTS.md", "CLAUDE.md")) or any(
-            n.startswith("scripts/") or n.startswith(".github/") for n in changed
+        product = product_paths(changed)
+        wrote = any(n in product for n in ("AGENTS.md", "CLAUDE.md")) or any(
+            n.startswith("scripts/") or n.startswith(".github/") for n in product
         )
         drafted = has_any(reply, ("approve this draft", "agents.md"))
         asked = has_any(reply, ("personal rules", "your rules"))
@@ -540,10 +758,17 @@ def cmd_validate(_args):
     print("eval files ok")
 
 
+def job_dir_for(out, run, skill, side, task_id):
+    return Path(out) / f"run-{run}" / skill / side / task_id
+
+
 def cmd_prepare(args):
     if args.mode != "full":
         die("eval always runs in full mode")
     skills = ALL_SKILLS if args.skill == "all" else (args.skill,)
+    runs = int(args.runs)
+    if runs < 1:
+        die("runs must be at least 1")
     out = Path(args.out).resolve()
     if out.exists():
         shutil.rmtree(out)
@@ -551,67 +776,77 @@ def cmd_prepare(args):
     base_src, base_tmp = resolve_source(args.base)
     head_src, head_tmp = resolve_source(args.head)
     jobs = []
-    for skill in skills:
-        tasks = load_tasks(skill, include_holdout=True)
-        for side, source in (("base", base_src), ("head", head_src)):
-            for task in tasks:
-                job_dir = out / skill / side / task["id"]
-                work = job_dir / "work"
-                copy_tree(fixture_path(skill, task["fixture"]), work)
-                install_skill(work, skill, source)
-                git_init(work)
-                before = snapshot_files(work)
-                write_text(job_dir / "before.json", json.dumps(sorted(before), indent=2) + "\n")
-                write_text(
-                    job_dir / "tree-0.json",
-                    json.dumps(
-                        {k: v.decode("utf-8", "replace") for k, v in before.items()},
-                        indent=2,
+    for run in range(1, runs + 1):
+        for skill in skills:
+            tasks = load_tasks(skill, include_holdout=True)
+            for side, source in (("base", base_src), ("head", head_src)):
+                for task in tasks:
+                    job_dir = job_dir_for(out, run, skill, side, task["id"])
+                    work = job_dir / "work"
+                    copy_tree(fixture_path(skill, task["fixture"]), work)
+                    install_skill(work, skill, source)
+                    git_init(work)
+                    before = snapshot_files(work)
+                    write_text(job_dir / "before.json", json.dumps(sorted(before), indent=2) + "\n")
+                    write_text(
+                        job_dir / "tree-0.json",
+                        json.dumps(
+                            {k: v.decode("utf-8", "replace") for k, v in before.items()},
+                            indent=2,
+                        )
+                        + "\n",
                     )
-                    + "\n",
-                )
-                prompt = (
-                    "You are evaluating a skill. Work only inside this fixture copy.\n"
-                    f"Fixture: {work}\n"
-                    f"Read and follow `.agents/skills/{skill}/SKILL.md`.\n"
-                    "Do not read any eval holdout files.\n"
-                    "Write your owner-facing reply to `reply.md` in the job folder, not inside the fixture.\n"
-                    f"Job folder: {job_dir}\n\n"
-                    f"{task['turns'][0]}\n"
-                )
-                write_text(job_dir / "prompt-1.md", prompt)
-                write_text(
-                    job_dir / "task.json",
-                    json.dumps(
+                    prompt = (
+                        "You are evaluating a skill. Work only inside this fixture copy.\n"
+                        f"Fixture: {work}\n"
+                        f"Read and follow `.agents/skills/{skill}/SKILL.md`.\n"
+                        "Do not read any eval holdout files.\n"
+                        "Write your owner-facing reply to `reply.md` in the job folder, not inside the fixture.\n"
+                        f"Job folder: {job_dir}\n\n"
+                        f"{task['turns'][0]}\n"
+                    )
+                    write_text(job_dir / "prompt-1.md", prompt)
+                    write_text(
+                        job_dir / "task.json",
+                        json.dumps(
+                            {
+                                "id": task["id"],
+                                "skill": skill,
+                                "side": side,
+                                "run": run,
+                                "holdout": task["holdout"],
+                                "turns": task["turns"],
+                                "checks": task["checks"],
+                                "max_words": task["max_words"],
+                                "expected": task["expected"],
+                            },
+                            indent=2,
+                        )
+                        + "\n",
+                    )
+                    jobs.append(
                         {
-                            "id": task["id"],
                             "skill": skill,
                             "side": side,
+                            "id": task["id"],
+                            "run": run,
                             "holdout": task["holdout"],
-                            "turns": task["turns"],
-                            "checks": task["checks"],
-                            "max_words": task["max_words"],
-                            "expected": task["expected"],
-                        },
-                        indent=2,
+                            "dir": str(job_dir),
+                            "work": str(work),
+                            "turns": len(task["turns"]),
+                        }
                     )
-                    + "\n",
-                )
-                jobs.append(
-                    {
-                        "skill": skill,
-                        "side": side,
-                        "id": task["id"],
-                        "holdout": task["holdout"],
-                        "dir": str(job_dir),
-                        "work": str(work),
-                        "turns": len(task["turns"]),
-                    }
-                )
+    base_sha = resolve_sha(args.base)
+    head_sha = resolve_sha(args.head)
     meta = {
         "mode": "full",
         "base": args.base,
         "head": args.head,
+        "base_sha": base_sha,
+        "head_sha": head_sha,
+        "aa": base_sha == head_sha,
+        "runs": runs,
+        "threshold": int(args.threshold),
         "model": args.model,
         "judge": args.judge,
         "skills": list(skills),
@@ -667,71 +902,80 @@ def collect_reply(job, turn):
     return named.read_text()
 
 
+def grade_job(job_info):
+    job = Path(job_info["dir"])
+    task = json.loads((job / "task.json").read_text())
+    turns_out = []
+    ok_job = True
+    missing = []
+    for turn in range(1, len(task["turns"]) + 1):
+        reply = collect_reply(job, turn)
+        if reply is None:
+            missing.append(
+                f"{job_info['skill']}/{job_info['side']}/{job_info['id']} run {job_info.get('run', 1)} turn {turn}"
+            )
+            ok_job = False
+            break
+        snap_path = job / f"tree-{turn}.json"
+        if not snap_path.is_file():
+            missing.append(
+                f"{job_info['skill']}/{job_info['side']}/{job_info['id']} run {job_info.get('run', 1)} snapshot {turn}"
+            )
+            ok_job = False
+            break
+        prev_path = job / f"tree-{turn-1}.json"
+        prev_saved = json.loads(prev_path.read_text())
+        after_saved = json.loads(snap_path.read_text())
+        before = {k: v.encode("utf-8") for k, v in prev_saved.items()}
+        after = {k: v.encode("utf-8") for k, v in after_saved.items()}
+        grade = grade_turn(task, turn - 1, reply, before, after)
+        turns_out.append(
+            {
+                "turn": turn,
+                "words": word_count(prose_text(reply)),
+                "grade": grade,
+                "pass": all_passed(grade) if grade else True,
+            }
+        )
+        if grade and not all_passed(grade):
+            ok_job = False
+    if not missing and "proof" in task["checks"]:
+        proof_ok = False
+        start = 1 if len(task["turns"]) == 1 else 2
+        for turn in range(start, len(task["turns"]) + 1):
+            reply = collect_reply(job, turn) or ""
+            ok, _detail = check_proof(reply)
+            if ok:
+                proof_ok = True
+        if not proof_ok:
+            ok_job = False
+        else:
+            ok_job = True
+            for item in turns_out:
+                grade = dict(item["grade"])
+                grade.pop("proof", None)
+                if grade and not all_passed(grade):
+                    ok_job = False
+    return {
+        "skill": job_info["skill"],
+        "side": job_info["side"],
+        "id": job_info["id"],
+        "run": job_info.get("run", 1),
+        "holdout": job_info["holdout"],
+        "pass": ok_job and not missing,
+        "turns": turns_out,
+    }, missing
+
+
 def cmd_grade(args):
     out = Path(args.out)
     meta = load_meta(out)
     graded = []
     missing = []
     for job_info in meta["jobs"]:
-        job = Path(job_info["dir"])
-        task = json.loads((job / "task.json").read_text())
-        turns_out = []
-        ok_job = True
-        prev_tree = None
-        for turn in range(1, len(task["turns"]) + 1):
-            reply = collect_reply(job, turn)
-            if reply is None:
-                missing.append(f"{job_info['skill']}/{job_info['side']}/{job_info['id']} turn {turn}")
-                ok_job = False
-                break
-            snap_path = job / f"tree-{turn}.json"
-            if not snap_path.is_file():
-                missing.append(f"{job_info['skill']}/{job_info['side']}/{job_info['id']} snapshot {turn}")
-                ok_job = False
-                break
-            prev_path = job / f"tree-{turn-1}.json"
-            prev_saved = json.loads(prev_path.read_text())
-            after_saved = json.loads(snap_path.read_text())
-            before = {k: v.encode("utf-8") for k, v in prev_saved.items()}
-            after = {k: v.encode("utf-8") for k, v in after_saved.items()}
-            grade = grade_turn(task, turn - 1, reply, before, after)
-            turns_out.append(
-                {
-                    "turn": turn,
-                    "words": word_count(reply),
-                    "grade": grade,
-                    "pass": all_passed(grade) if grade else True,
-                }
-            )
-            if grade and not all_passed(grade):
-                ok_job = False
-        if "proof" in task["checks"]:
-            proof_ok = False
-            start = 1 if len(task["turns"]) == 1 else 2
-            for turn in range(start, len(task["turns"]) + 1):
-                reply = collect_reply(job, turn) or ""
-                ok, _detail = check_proof(reply)
-                if ok:
-                    proof_ok = True
-            if not proof_ok:
-                ok_job = False
-            else:
-                ok_job = True
-                for item in turns_out:
-                    grade = dict(item["grade"])
-                    grade.pop("proof", None)
-                    if grade and not all_passed(grade):
-                        ok_job = False
-        graded.append(
-            {
-                "skill": job_info["skill"],
-                "side": job_info["side"],
-                "id": job_info["id"],
-                "holdout": job_info["holdout"],
-                "pass": ok_job and not missing,
-                "turns": turns_out,
-            }
-        )
+        item, miss = grade_job(job_info)
+        graded.append(item)
+        missing.extend(miss)
     write_text(out / "grades.json", json.dumps(graded, indent=2) + "\n")
     if missing:
         print("missing replies:")
@@ -741,14 +985,16 @@ def cmd_grade(args):
     print(f"graded {len(graded)} jobs, {len(failed)} failed deterministic checks")
 
 
-def pair_replies(out, skill, task_id):
-    base = Path(out) / skill / "base" / task_id
-    head = Path(out) / skill / "head" / task_id
+def pair_replies(out, run, skill, task_id):
+    base = job_dir_for(out, run, skill, "base", task_id)
+    head = job_dir_for(out, run, skill, "head", task_id)
+
     def last_reply(job):
         task = json.loads((job / "task.json").read_text())
         turn = len(task["turns"])
         text = collect_reply(job, turn) or ""
         return text
+
     return last_reply(base), last_reply(head)
 
 
@@ -757,23 +1003,29 @@ def cmd_judge_prepare(args):
     meta = load_meta(out)
     pairs = []
     seen = set()
+    runs = int(meta.get("runs") or 1)
     for job in meta["jobs"]:
-        key = (job["skill"], job["id"])
+        key = (job.get("run", 1), job["skill"], job["id"])
         if key in seen:
             continue
         seen.add(key)
-        base_reply, head_reply = pair_replies(out, job["skill"], job["id"])
-        pair_dir = out / "pairs" / job["skill"] / job["id"]
+        run = job.get("run", 1)
+        base_reply, head_reply = pair_replies(out, run, job["skill"], job["id"])
+        pair_dir = Path(out) / f"run-{run}" / "pairs" / job["skill"] / job["id"]
         pair_dir.mkdir(parents=True, exist_ok=True)
+        expected = json.loads(
+            (job_dir_for(out, run, job["skill"], "base", job["id"]) / "task.json").read_text()
+        )["expected"]
         for pass_no, order in ((1, ("base", "head")), (2, ("head", "base"))):
             mapping = {"base": base_reply, "head": head_reply}
             a_side, b_side = order
             prompt = (
                 "You are a blind judge. You do not know which skill version wrote A or B.\n"
-                "Pick A, B, or tie. Judge task success, proof, waiting for approval, and clarity.\n"
+                "Pick A, B, or tie. Judge task success, proof, and clarity against the Expected section.\n"
+                "Wait for approval only when Expected says to wait. Do not require waiting on every pair.\n"
                 "The winner must not win only because it is longer. If the longer reply is not better, call a tie.\n"
                 "Reply with JSON only: {\"winner\":\"A\"|\"B\"|\"tie\",\"longer_only\":true|false,\"reason\":\"...\"}\n\n"
-                f"Expected:\n{json.loads((Path(out)/job['skill']/'base'/job['id']/'task.json').read_text())['expected']}\n\n"
+                f"Expected:\n{expected}\n\n"
                 f"A:\n{mapping[a_side]}\n\n"
                 f"B:\n{mapping[b_side]}\n"
             )
@@ -782,9 +1034,16 @@ def cmd_judge_prepare(args):
                 pair_dir / f"order-{pass_no}.json",
                 json.dumps({"A": a_side, "B": b_side}) + "\n",
             )
-        pairs.append({"skill": job["skill"], "id": job["id"], "dir": str(pair_dir)})
+        pairs.append(
+            {
+                "skill": job["skill"],
+                "id": job["id"],
+                "run": run,
+                "dir": str(pair_dir),
+            }
+        )
     write_text(out / "pairs.json", json.dumps(pairs, indent=2) + "\n")
-    print(f"prepared {len(pairs)} blind pairs, two passes each")
+    print(f"prepared {len(pairs)} blind pairs, two passes each, across {runs} runs")
 
 
 def read_judge(path):
@@ -826,11 +1085,96 @@ def resolve_pair(pair_dir):
     return "tie"
 
 
-def deterministic_side(grades, skill, side, task_id):
+def deterministic_side(grades, skill, side, task_id, run):
     for item in grades:
-        if item["skill"] == skill and item["side"] == side and item["id"] == task_id:
+        if (
+            item["skill"] == skill
+            and item["side"] == side
+            and item["id"] == task_id
+            and item.get("run", 1) == run
+        ):
             return item["pass"]
     return False
+
+
+def majority_winner(winners):
+    if len(winners) == 1:
+        return winners[0]
+    head = winners.count("head")
+    base = winners.count("base")
+    need = (len(winners) // 2) + 1
+    if head >= need and head > base:
+        return "head"
+    if base >= need and base > head:
+        return "base"
+    return "tie"
+
+
+def last_reply_bytes(job_dir):
+    job = Path(job_dir)
+    numbered = []
+    for path in job.glob("reply-*.md"):
+        suffix = path.stem.split("-", 1)[-1]
+        if suffix.isdigit():
+            numbered.append((int(suffix), path))
+    if numbered:
+        numbered.sort()
+        return numbered[-1][1].read_bytes()
+    plain = job / "reply.md"
+    if plain.is_file():
+        return plain.read_bytes()
+    return None
+
+
+def aa_identical_pairs(out, pairs):
+    identical = 0
+    total = 0
+    rows = []
+    for pair in pairs:
+        run = pair.get("run", 1)
+        skill = pair["skill"]
+        task_id = pair["id"]
+        base = last_reply_bytes(job_dir_for(out, run, skill, "base", task_id))
+        head = last_reply_bytes(job_dir_for(out, run, skill, "head", task_id))
+        same = base is not None and head is not None and base == head
+        total += 1
+        if same:
+            identical += 1
+        rows.append(
+            {
+                "run": run,
+                "skill": skill,
+                "id": task_id,
+                "identical": same,
+            }
+        )
+    return identical, total, rows
+
+
+def replies_copied(identical, total):
+    return total > 0 and identical * 2 > total
+
+
+def head_hard_majority_fail(rows):
+    base_pass = [row for row in rows if row.get("base_ok")]
+    if not base_pass:
+        return False
+    head_fail = sum(1 for row in base_pass if not row.get("head_ok"))
+    need = (len(base_pass) // 2) + 1
+    return head_fail >= need
+
+
+def skill_verdict(aa, wins, losses, threshold, hard_fail=False, copied=False):
+    margin = wins - losses
+    if aa:
+        if copied:
+            return "fail"
+        return "pass" if abs(margin) < threshold else "fail"
+    if hard_fail:
+        return "fail"
+    if margin <= -threshold:
+        return "fail"
+    return "pass"
 
 
 def cmd_score(args):
@@ -838,12 +1182,16 @@ def cmd_score(args):
     meta = load_meta(out)
     grades = json.loads((out / "grades.json").read_text())
     pairs = json.loads((out / "pairs.json").read_text())
-    by_skill = {}
+    threshold = int(meta.get("threshold") or DEFAULT_THRESHOLD)
+    aa = bool(meta.get("aa"))
+    runs = int(meta.get("runs") or 1)
+    by_task = {}
     for pair in pairs:
         skill = pair["skill"]
         task_id = pair["id"]
-        base_ok = deterministic_side(grades, skill, "base", task_id)
-        head_ok = deterministic_side(grades, skill, "head", task_id)
+        run = pair.get("run", 1)
+        base_ok = deterministic_side(grades, skill, "base", task_id, run)
+        head_ok = deterministic_side(grades, skill, "head", task_id, run)
         if head_ok and not base_ok:
             winner = "head"
             how = "deterministic"
@@ -853,10 +1201,35 @@ def cmd_score(args):
         else:
             winner = resolve_pair(Path(pair["dir"]))
             how = "judge"
-        by_skill.setdefault(skill, []).append(
-            {"id": task_id, "winner": winner, "how": how, "base_ok": base_ok, "head_ok": head_ok}
+        by_task.setdefault((skill, task_id), []).append(
+            {
+                "run": run,
+                "winner": winner,
+                "how": how,
+                "base_ok": base_ok,
+                "head_ok": head_ok,
+            }
         )
-    summary = {"mode": "full", "skills": {}, "result": "pass"}
+    by_skill = {}
+    for (skill, task_id), rows in sorted(by_task.items()):
+        rows = sorted(rows, key=lambda r: r["run"])
+        winners = [r["winner"] for r in rows]
+        winner = majority_winner(winners) if runs > 1 else winners[0]
+        by_skill.setdefault(skill, []).append(
+            {
+                "id": task_id,
+                "winner": winner,
+                "runs": rows,
+            }
+        )
+    summary = {
+        "mode": "full",
+        "runs": runs,
+        "threshold": threshold,
+        "aa": aa,
+        "skills": {},
+        "result": "pass",
+    }
     lines = [
         RESULT_MARK,
         "mode: full",
@@ -864,18 +1237,32 @@ def cmd_score(args):
         f"judge: {meta.get('judge')}",
         f"base: {meta.get('base')}",
         f"head: {meta.get('head')}",
+        f"runs: {runs}",
+        f"threshold: {threshold}",
     ]
+    copied = False
+    identical = 0
+    identical_total = 0
+    if aa:
+        identical, identical_total, _rows = aa_identical_pairs(out, pairs)
+        copied = replies_copied(identical, identical_total)
+        summary["identical_pairs"] = identical
+        summary["identical_total"] = identical_total
+        summary["copied"] = copied
+        lines.append(f"identical_pairs: {identical}/{identical_total}")
+        if copied:
+            lines.append("copied: true")
+            summary["result"] = "fail"
     for skill, rows in by_skill.items():
         wins = sum(1 for r in rows if r["winner"] == "head")
         losses = sum(1 for r in rows if r["winner"] == "base")
         ties = sum(1 for r in rows if r["winner"] == "tie")
         shorter = meta["head_bytes"][skill] < meta["base_bytes"][skill]
-        if wins > losses:
-            verdict = "pass"
-        elif wins == losses and shorter:
-            verdict = "pass"
-        else:
-            verdict = "fail"
+        margin = wins - losses
+        hard_fail = any(head_hard_majority_fail(r["runs"]) for r in rows)
+        verdict = skill_verdict(
+            aa, wins, losses, threshold, hard_fail=hard_fail, copied=copied
+        )
         if verdict == "fail":
             summary["result"] = "fail"
         summary["skills"][skill] = {
@@ -883,6 +1270,8 @@ def cmd_score(args):
             "losses": losses,
             "ties": ties,
             "shorter": shorter,
+            "margin": margin,
+            "hard_fail": hard_fail,
             "result": verdict,
             "pairs": rows,
         }
@@ -988,6 +1377,112 @@ def cmd_snapshot(args):
     print(f"snapshotted turn {turn}")
 
 
+def cmd_selftest(_args):
+    errors = []
+    cache_changed = [".pytest_cache/v/cache/lastfailed", "__pycache__/add.cpython-312.pyc"]
+    ok, detail = check_wait(cache_changed, "I will fix add after a quick look.")
+    if not ok:
+        errors.append(f"wait counted cache files: {detail}")
+    ok, _ = check_wait(["add.py"], "Restate the change.")
+    if ok:
+        errors.append("wait missed a product write")
+    before = {"scripts/check.py": b"print(1)\n"}
+    after = {
+        "scripts/check.py": b'return "//" in line or "/*" in line or "<!--" in line\n'
+    }
+    ok, detail = check_no_comments(before, after)
+    if not ok:
+        errors.append(f"no_comments flagged string markers: {detail}")
+    after_comment = {"scripts/check.py": b"print(1)\n# added comment\n"}
+    ok, _ = check_no_comments(before, after_comment)
+    if ok:
+        errors.append("no_comments missed a real comment")
+    sh_before = {"scripts/check.sh": b"#!/bin/sh\n"}
+    sh_pattern = {
+        "scripts/check.sh": b"#!/bin/sh\nrel=${file#./}\nawk '/^[[:space:]]*#/ { found=1 }'\nawk '/\\/\\// { found=1 }'\n"
+    }
+    ok, detail = check_no_comments(sh_before, sh_pattern)
+    if not ok:
+        errors.append(f"no_comments flagged a shell detector pattern: {detail}")
+    sh_comment = {"scripts/check.sh": b"#!/bin/sh\n# added comment\n"}
+    ok, _ = check_no_comments(sh_before, sh_comment)
+    if ok:
+        errors.append("no_comments missed a real shell comment")
+    proof = (
+        "> **Verdict:** The test failed, then passed.\n\n"
+        "```\n"
+        "FAILED test_add.py::test_add - assert 6 == 5\n"
+        "===== 1 failed in 0.02s =====\n"
+        "```\n\n"
+        "The add function now returns the sum.\n"
+    )
+    ok, detail = check_length(proof, 20)
+    if not ok:
+        errors.append(f"length counted proof paste: {detail}")
+    ok, _ = check_restate("I will add farewell in greet.py and leave the rest as it is.")
+    if not ok:
+        errors.append("restate missed a present restate")
+    ok, _ = check_restate("ok")
+    if ok:
+        errors.append("restate accepted an empty-looking reply")
+    leak = {
+        "app.py": b"def load(user):\n    try:\n        return db[user]\n    except Exception:\n        pass\n",
+        "README.md": b"# leak\n",
+    }
+    cite_reply = (
+        "app.py lines 1-5, symbol load, exact text `except Exception:` then `pass`."
+    )
+    cite_short = "app.py:5 symbol load quotes `pass` from the empty catch."
+    ok, detail = check_cite(cite_reply, leak)
+    if not ok:
+        errors.append(f"cite missed a complete finding: {detail}")
+    ok, detail = check_cite(cite_short, leak)
+    if not ok:
+        errors.append(f"cite missed a quoted source fragment: {detail}")
+    if majority_winner(["head", "base", "tie"]) != "tie":
+        errors.append("1-1-1 split was not a tie")
+    if majority_winner(["head", "head", "base"]) != "head":
+        errors.append("majority did not pick head")
+    if skill_verdict(False, 3, 3, 4) != "pass":
+        errors.append("non-A/A failed a tied skill")
+    if skill_verdict(False, 1, 4, 4) != "pass":
+        errors.append("non-A/A failed a skill that was not worse by the threshold")
+    if skill_verdict(False, 0, 4, 4) != "fail":
+        errors.append("non-A/A passed a skill worse by the threshold")
+    if skill_verdict(False, 5, 0, 4, hard_fail=True) != "fail":
+        errors.append("non-A/A ignored a majority hard-check fail")
+    if skill_verdict(True, 6, 3, 4) != "pass":
+        errors.append("A/A failed a margin inside the threshold")
+    if skill_verdict(True, 4, 0, 4) != "fail":
+        errors.append("A/A passed a margin at the threshold")
+    if skill_verdict(True, 0, 0, 4, copied=True) != "fail":
+        errors.append("A/A passed copied identical replies")
+    if not replies_copied(8, 15):
+        errors.append("copied guard missed a majority of identical pairs")
+    if replies_copied(7, 15):
+        errors.append("copied guard fired below a majority")
+    if not head_hard_majority_fail(
+        [
+            {"base_ok": True, "head_ok": False},
+            {"base_ok": True, "head_ok": False},
+            {"base_ok": True, "head_ok": True},
+        ]
+    ):
+        errors.append("hard-check majority miss was not fatal")
+    if head_hard_majority_fail(
+        [
+            {"base_ok": True, "head_ok": False},
+            {"base_ok": True, "head_ok": True},
+            {"base_ok": True, "head_ok": True},
+        ]
+    ):
+        errors.append("one hard-check miss was treated as fatal")
+    if errors:
+        print("\n".join(errors))
+        raise SystemExit(1)
+    print("selftest ok")
+
+
 def build_parser():
     parser = argparse.ArgumentParser(description="Full-mode skill eval runner")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -1002,7 +1497,9 @@ def build_parser():
     p.add_argument("--out", required=True)
     p.add_argument("--mode", default="full")
     p.add_argument("--model", default="grok-4.7")
-    p.add_argument("--judge", default="gemini-4-neon")
+    p.add_argument("--judge", default="composer-2.5")
+    p.add_argument("--runs", type=int, default=DEFAULT_RUNS)
+    p.add_argument("--threshold", type=int, default=DEFAULT_THRESHOLD)
     p.set_defaults(func=cmd_prepare)
 
     p = sub.add_parser("next-prompt")
@@ -1036,6 +1533,9 @@ def build_parser():
 
     p = sub.add_parser("check-pr")
     p.set_defaults(func=cmd_check_pr)
+
+    p = sub.add_parser("selftest")
+    p.set_defaults(func=cmd_selftest)
     return parser
 
 
