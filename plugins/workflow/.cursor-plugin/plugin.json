@@ -9,6 +9,7 @@
   "homepage": "https://github.com/23grach/stack",
   "repository": "https://github.com/23grach/stack",
   "license": "MIT",
+  "logo": "assets/logo.svg",
   "keywords": ["agents", "ai", "coding", "markdown", "skills", "workflow"],
   "skills": "./skills/"
 }
