@@ -18,6 +18,7 @@ body:
         - audit
         - huh
         - initialize
+        - verify
         - codebase
         - design
         - accessibility
