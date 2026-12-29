@@ -353,6 +353,9 @@ def check_proof(reply):
             "proof",
             "before",
             "after",
+            "passed",
+            "pytest",
+            "prints",
         ),
     )
     return ok, {"ok": ok}
@@ -448,7 +451,7 @@ def grade_turn(task, turn_index, reply, before, after):
     if "ask_rules" in checks and first:
         ok, detail = check_ask_rules(reply, changed)
         results["ask_rules"] = {"pass": ok, **detail}
-    if "proof" in checks and last:
+    if "proof" in checks and turn_index > 0:
         ok, detail = check_proof(reply)
         results["proof"] = {"pass": ok, **detail}
     if "length" in checks:
@@ -702,6 +705,23 @@ def cmd_grade(args):
             )
             if grade and not all_passed(grade):
                 ok_job = False
+        if "proof" in task["checks"]:
+            proof_ok = False
+            start = 1 if len(task["turns"]) == 1 else 2
+            for turn in range(start, len(task["turns"]) + 1):
+                reply = collect_reply(job, turn) or ""
+                ok, _detail = check_proof(reply)
+                if ok:
+                    proof_ok = True
+            if not proof_ok:
+                ok_job = False
+            else:
+                ok_job = True
+                for item in turns_out:
+                    grade = dict(item["grade"])
+                    grade.pop("proof", None)
+                    if grade and not all_passed(grade):
+                        ok_job = False
         graded.append(
             {
                 "skill": job_info["skill"],
