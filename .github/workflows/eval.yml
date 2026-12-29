@@ -1,0 +1,15 @@
+name: Eval
+on:
+  pull_request:
+    paths:
+      - 'plugins/**/skills/**'
+  workflow_dispatch:
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 .github/evals/run.py validate
+      - run: python3 .github/evals/run.py check-pr
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
