@@ -10,6 +10,7 @@ Skills live under `plugins/<plugin>/skills/<skill-name>/` (`SKILL.md` plus optio
 - Keep `README.md` minimal (`# Stack`, `npx skills add 23grach/stack`, brief skill list).
 - No comments in YAML or config files.
 - Optional standard or Claude Code frontmatter fields (`disable-model-invocation`, `argument-hint`, `disallowed-tools`) are allowed when they degrade cleanly on other agents.
+- Every pull request that changes skill files must run `.github/evals` in full mode and attach the result to the pull request body.
 
 ## Commits
 

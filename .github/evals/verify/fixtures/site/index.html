@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Lamp</title>
+</head>
+<body>
+  <h1>Lamp</h1>
+  <button id="toggle" type="button">Turn on</button>
+  <p id="status">Off</p>
+  <script>
+    const button = document.getElementById("toggle");
+    const status = document.getElementById("status");
+    button.addEventListener("click", () => {
+      const on = status.textContent === "Off";
+      status.textContent = on ? "On" : "Off";
+      button.textContent = on ? "Turn off" : "Turn on";
+    });
+  </script>
+</body>
+</html>
