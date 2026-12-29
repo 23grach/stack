@@ -56,8 +56,8 @@ for skill_md in skill_files:
         errors.append(f"{rel}: missing description")
 
 audit_dir = root / "plugins" / "review" / "skills" / "audit"
-if not (audit_dir / "references" / "ledger.md").is_file():
-    errors.append("missing plugins/review/skills/audit/references/ledger.md")
+if not (audit_dir / "references" / "review.md").is_file():
+    errors.append("missing plugins/review/skills/audit/references/review.md")
 siblings = [
     "codebase",
     "security",
@@ -72,7 +72,7 @@ siblings = [
     "seo",
 ]
 for name in siblings:
-    needed = [f"{name}/SKILL.md", f"{name}/references/checks.md", f"{name}/references/ledger.md"]
+    needed = [f"{name}/SKILL.md", f"{name}/references/checks.md", f"{name}/references/review.md"]
     if name == "ci":
         needed.extend(["ci/references/measure.md", "ci/references/report.md"])
     for rel in needed:
