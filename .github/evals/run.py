@@ -1110,6 +1110,73 @@ def majority_winner(winners):
     return "tie"
 
 
+def last_reply_bytes(job_dir):
+    job = Path(job_dir)
+    numbered = []
+    for path in job.glob("reply-*.md"):
+        suffix = path.stem.split("-", 1)[-1]
+        if suffix.isdigit():
+            numbered.append((int(suffix), path))
+    if numbered:
+        numbered.sort()
+        return numbered[-1][1].read_bytes()
+    plain = job / "reply.md"
+    if plain.is_file():
+        return plain.read_bytes()
+    return None
+
+
+def aa_identical_pairs(out, pairs):
+    identical = 0
+    total = 0
+    rows = []
+    for pair in pairs:
+        run = pair.get("run", 1)
+        skill = pair["skill"]
+        task_id = pair["id"]
+        base = last_reply_bytes(job_dir_for(out, run, skill, "base", task_id))
+        head = last_reply_bytes(job_dir_for(out, run, skill, "head", task_id))
+        same = base is not None and head is not None and base == head
+        total += 1
+        if same:
+            identical += 1
+        rows.append(
+            {
+                "run": run,
+                "skill": skill,
+                "id": task_id,
+                "identical": same,
+            }
+        )
+    return identical, total, rows
+
+
+def replies_copied(identical, total):
+    return total > 0 and identical * 2 > total
+
+
+def head_hard_majority_fail(rows):
+    base_pass = [row for row in rows if row.get("base_ok")]
+    if not base_pass:
+        return False
+    head_fail = sum(1 for row in base_pass if not row.get("head_ok"))
+    need = (len(base_pass) // 2) + 1
+    return head_fail >= need
+
+
+def skill_verdict(aa, wins, losses, threshold, hard_fail=False, copied=False):
+    margin = wins - losses
+    if aa:
+        if copied:
+            return "fail"
+        return "pass" if abs(margin) < threshold else "fail"
+    if hard_fail:
+        return "fail"
+    if margin <= -threshold:
+        return "fail"
+    return "pass"
+
+
 def cmd_score(args):
     out = Path(args.out)
     meta = load_meta(out)
@@ -1173,18 +1240,29 @@ def cmd_score(args):
         f"runs: {runs}",
         f"threshold: {threshold}",
     ]
+    copied = False
+    identical = 0
+    identical_total = 0
+    if aa:
+        identical, identical_total, _rows = aa_identical_pairs(out, pairs)
+        copied = replies_copied(identical, identical_total)
+        summary["identical_pairs"] = identical
+        summary["identical_total"] = identical_total
+        summary["copied"] = copied
+        lines.append(f"identical_pairs: {identical}/{identical_total}")
+        if copied:
+            lines.append("copied: true")
+            summary["result"] = "fail"
     for skill, rows in by_skill.items():
         wins = sum(1 for r in rows if r["winner"] == "head")
         losses = sum(1 for r in rows if r["winner"] == "base")
         ties = sum(1 for r in rows if r["winner"] == "tie")
         shorter = meta["head_bytes"][skill] < meta["base_bytes"][skill]
         margin = wins - losses
-        if aa:
-            verdict = "pass" if abs(margin) < threshold else "fail"
-        elif margin >= threshold:
-            verdict = "pass"
-        else:
-            verdict = "fail"
+        hard_fail = any(head_hard_majority_fail(r["runs"]) for r in rows)
+        verdict = skill_verdict(
+            aa, wins, losses, threshold, hard_fail=hard_fail, copied=copied
+        )
         if verdict == "fail":
             summary["result"] = "fail"
         summary["skills"][skill] = {
@@ -1193,6 +1271,7 @@ def cmd_score(args):
             "ties": ties,
             "shorter": shorter,
             "margin": margin,
+            "hard_fail": hard_fail,
             "result": verdict,
             "pairs": rows,
         }
@@ -1364,6 +1443,40 @@ def cmd_selftest(_args):
         errors.append("1-1-1 split was not a tie")
     if majority_winner(["head", "head", "base"]) != "head":
         errors.append("majority did not pick head")
+    if skill_verdict(False, 3, 3, 4) != "pass":
+        errors.append("non-A/A failed a tied skill")
+    if skill_verdict(False, 1, 4, 4) != "pass":
+        errors.append("non-A/A failed a skill that was not worse by the threshold")
+    if skill_verdict(False, 0, 4, 4) != "fail":
+        errors.append("non-A/A passed a skill worse by the threshold")
+    if skill_verdict(False, 5, 0, 4, hard_fail=True) != "fail":
+        errors.append("non-A/A ignored a majority hard-check fail")
+    if skill_verdict(True, 6, 3, 4) != "pass":
+        errors.append("A/A failed a margin inside the threshold")
+    if skill_verdict(True, 4, 0, 4) != "fail":
+        errors.append("A/A passed a margin at the threshold")
+    if skill_verdict(True, 0, 0, 4, copied=True) != "fail":
+        errors.append("A/A passed copied identical replies")
+    if not replies_copied(8, 15):
+        errors.append("copied guard missed a majority of identical pairs")
+    if replies_copied(7, 15):
+        errors.append("copied guard fired below a majority")
+    if not head_hard_majority_fail(
+        [
+            {"base_ok": True, "head_ok": False},
+            {"base_ok": True, "head_ok": False},
+            {"base_ok": True, "head_ok": True},
+        ]
+    ):
+        errors.append("hard-check majority miss was not fatal")
+    if head_hard_majority_fail(
+        [
+            {"base_ok": True, "head_ok": False},
+            {"base_ok": True, "head_ok": True},
+            {"base_ok": True, "head_ok": True},
+        ]
+    ):
+        errors.append("one hard-check miss was treated as fatal")
     if errors:
         print("\n".join(errors))
         raise SystemExit(1)

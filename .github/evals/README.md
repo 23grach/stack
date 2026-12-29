@@ -40,7 +40,7 @@ Then one blind judge from a different model family scores each A/B pair twice, w
 
 Each task runs 3 times. Majority wins. A 1-1-1 split is a tie. A hard-check miss on one rerun does not decide the task when the other runs pass.
 
-The new version passes when majority wins minus majority losses is at least the threshold. The threshold is 4. Ties do not count as wins.
+The new version passes when it is not worse than the base. It fails when majority losses minus majority wins is at least the threshold, or when a head hard check fails on the majority of runs where the base passes. The threshold is 4. Ties do not count as wins. An A/A run of the same SHA is clean when the absolute margin is below the threshold, and it fails when base and head replies are byte-identical on most pairs.
 
 For a multi-part edit, run `ablate-plan`, remove each added piece, and rerun. Delete a piece that changes nothing.
 
