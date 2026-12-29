@@ -14,6 +14,8 @@ Mechanical rules go into linters, checks, and CI. Never into `AGENTS.md`. A repe
 
 Do not commit, push, or open a pull request unless the owner asks.
 
+Everything this skill says to the owner goes through `huh`: the personal-rules question, the draft approval, and any owner-facing report. Find the `huh` skill on disk and follow it. In this repo it is `../../../writing/skills/huh/SKILL.md`. After install, look in other installed skill folders or a writing plugin. Do not repeat `huh` rules here.
+
 Load `references/draft.md` and `references/templates.md`.
 
 ## Empty project
@@ -35,7 +37,7 @@ Treat the project as empty when it has no application code.
 
 ## Draft
 
-Show the `AGENTS.md` draft and the checks you would add. Wait for the owner to approve the draft once.
+Show the `AGENTS.md` draft and the checks you would add. Write that reply through `huh`. Wait for the owner to approve the draft once.
 
 ## Apply
 
