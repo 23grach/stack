@@ -1,5 +1,7 @@
 # Release checks
 
+Report only these numbered checks. Finding ID is `release-<n>-<path>[:symbol]`.
+
 Lighthouse Best Practices includes HTTPS, no mixed content, no deprecated browser APIs, and images that keep their intrinsic aspect ratio. Those checks live here.
 
 1. **Secrets.** Keep secrets and never-read paths out of search, under a name the agent recognizes (for example `.env`). A committed example file such as `.env.example` lists required names with empty or fake values. A committed secret is [Fix first]. Client secrets behind public env prefixes, `sk_live_` literals, and `localhost` in source are [Fix first]. Report the variable name. Never print the value.

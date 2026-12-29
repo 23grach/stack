@@ -1,5 +1,7 @@
 # CI checks
 
+Report only these numbered checks. Finding ID is `ci-<n>-<path>[:symbol]`.
+
 Score only checks that apply. Tool names are examples. Cite measured numbers, or mark the finding as an estimate.
 
 1. **Repeated work.** The same install, build, lint, or test runs more than once in one pipeline or across jobs that could share an artifact. Repeated work on the critical path is a finding.

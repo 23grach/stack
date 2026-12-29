@@ -14,13 +14,17 @@ Name the critical path, the cache hit rate, and the sample size under the table.
 
 ## Ranked fixes
 
-Biggest expected time save first. Each row has estimated savings, effort, and risk.
+Biggest expected time save first. Each row has ID, severity, estimated savings, effort, and risk. Report `high` and `medium` here.
 
-| # | Fix | Saves | Effort | Risk |
-|---|---|---|---|---|
-| 1 | Cache the dependency install | 40s p50 setup | Low | Low |
+| # | ID | Severity | Fix | Saves | Effort | Risk |
+|---|---|---|---|---|---|---|
+| 1 | ci-3-.github/workflows/check.yml | medium | Cache the dependency install | 40s p50 setup | Low | Low |
 
 Mark a savings number as an estimate when it is not measured.
+
+## Minor
+
+Separate list of `low` items. Never blocks. Skip when empty.
 
 ## Owner approval
 
