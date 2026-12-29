@@ -52,13 +52,24 @@ Stop only what this run started. Keep the evidence. After cleanup, confirm the e
 
 ## Feature index
 
-```
+````
 # Features
 
 Read this index, then the matching feature file.
 
-- [<feature>](<feature>.md) covers <one line>.
+```mermaid
+flowchart TD
+  reach["Open /"]
+  feature["Feature"]
+  sub["Sub-feature"]
+  reach --> feature
+  feature --> sub
 ```
+
+- [<feature>](<feature>.md) covers <one line>.
+````
+
+Keep one node per feature or sub-feature. Keep labels short. Show how to reach each feature. GitHub renders the diagram. Do not add a binary image.
 
 ## Feature file
 
@@ -66,6 +77,10 @@ Read this index, then the matching feature file.
 # <Feature>
 
 One paragraph: what the user can do.
+
+## Sub-features
+
+- One line per behavior.
 
 ## Reach
 
@@ -82,4 +97,4 @@ The observable end state that shows it works.
 
 ## Fill gaps
 
-Add a missing file. Add a missing heading and its body. Add a missing index line. Add a new launch command when the old one no longer starts the app. Do not replace a section that already has content. Do not delete a feature file because the app changed. Report a removed feature to the owner instead.
+Add a missing file. Add a missing heading and its body. Add a missing index line. Add a missing diagram. When the map changes, add or edit only the diagram nodes and edges that changed. Add a new launch command when the old one no longer starts the app. Do not replace a section that already has content. Do not delete a feature file because the app changed. Report a removed feature to the owner instead.
