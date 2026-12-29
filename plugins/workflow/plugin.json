@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "workflow",
-  "version": "0.5.5",
+  "version": "0.5.6",
   "description": "Initialize a project once and keep mechanical rules in checks.",
   "author": {
     "name": "Pavel Grachev"
