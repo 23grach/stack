@@ -1,0 +1,14 @@
+{
+  "name": "workflow",
+  "displayName": "Workflow",
+  "version": "0.3.0",
+  "description": "Initialize a project once and keep mechanical rules in checks.",
+  "author": {
+    "name": "Pavel Grachev"
+  },
+  "homepage": "https://github.com/23grach/stack",
+  "repository": "https://github.com/23grach/stack",
+  "license": "MIT",
+  "keywords": ["agents", "ai", "coding", "markdown", "skills", "workflow"],
+  "skills": "./skills/"
+}

@@ -17,6 +17,7 @@ body:
       options:
         - audit
         - huh
+        - initialize
         - codebase
         - design
         - accessibility

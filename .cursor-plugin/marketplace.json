@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "Plain markdown skills that teach coding agents to work better in your projects.",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "pluginRoot": "plugins"
   },
   "plugins": [
@@ -18,6 +18,11 @@
       "name": "writing",
       "source": "writing",
       "description": "Write, edit, and simplify text into clear human language."
+    },
+    {
+      "name": "workflow",
+      "source": "workflow",
+      "description": "Initialize a project once and keep mechanical rules in checks."
     }
   ]
 }

@@ -8,6 +8,7 @@ npx skills add 23grach/stack
 
 - [audit](plugins/review/skills/audit/SKILL.md) runs the applicable aspect skills and merges one plain-language report. Optional `code` or `design` limits the pass to that zone.
 - [huh](plugins/writing/skills/huh/SKILL.md) turns audits, research reports, and dense replies into plain language.
+- [initialize](plugins/workflow/skills/initialize/SKILL.md) runs once per project, asks the owner for personal rules, and drafts a short AGENTS.md plus checks.
 - [codebase](plugins/review/skills/codebase/SKILL.md) reviews codebase quality and AI-native readiness.
 - [design](plugins/review/skills/design/SKILL.md) reviews tokens, components, UI craft, and theming.
 - [accessibility](plugins/review/skills/accessibility/SKILL.md) reviews keyboard access, screen readers, focus, contrast, and reduced motion.
