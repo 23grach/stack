@@ -14,6 +14,8 @@ json_paths = [
     root / "plugins" / "review" / ".cursor-plugin" / "plugin.json",
     root / "plugins" / "writing" / "plugin.json",
     root / "plugins" / "writing" / ".cursor-plugin" / "plugin.json",
+    root / "plugins" / "workflow" / "plugin.json",
+    root / "plugins" / "workflow" / ".cursor-plugin" / "plugin.json",
 ]
 parsed = {}
 for path in json_paths:
@@ -84,6 +86,10 @@ huh = root / "plugins" / "writing" / "skills" / "huh" / "SKILL.md"
 if not huh.is_file():
     errors.append("missing plugins/writing/skills/huh/SKILL.md")
 
+initialize = root / "plugins" / "workflow" / "skills" / "initialize" / "SKILL.md"
+if not initialize.is_file():
+    errors.append("missing plugins/workflow/skills/initialize/SKILL.md")
+
 claude = parsed.get(root / ".claude-plugin" / "marketplace.json")
 if claude:
     for plugin in claude.get("plugins", []):
@@ -114,7 +120,7 @@ if skills_sh:
         if not path.is_dir():
             errors.append(f"skills.sh path missing: {rel}")
 
-for plugin_name in ("review", "writing"):
+for plugin_name in ("review", "writing", "workflow"):
     plugin_dir = root / "plugins" / plugin_name
     plugin_json = parsed.get(plugin_dir / "plugin.json")
     if plugin_json and plugin_json.get("name") != plugin_name:
