@@ -15,15 +15,15 @@ Any CI, build, test, or deploy stack. Tool names in the checks are examples.
 
 Skip when the target has no CI, build, test, lint, or deploy path.
 
-Load `references/checks.md` and `references/ledger.md`. Score only numbered checks that apply. A finding needs evidence and a stable ID. Drop taste and "could be better".
+Load `references/checks.md`, `references/ledger.md`, and `references/measure.md`. Score only numbered checks that apply. A finding needs evidence and a stable ID. Drop taste and "could be better".
 
 ## Map
 
-Find CI config, build, test, and lint commands, dependency and image setup, and deploy config. Note triggers, path filters, cancel rules, caches, runners, shards, and preview deploys.
+Find CI config, build, test, and lint commands, dependency and image setup, and deploy config. Note triggers, path filters, cancel rules, caches, runners, shards, workers, and preview deploys. If deploy config exists, include deploy builds.
 
 ## Measure
 
-From recent runs, split each job into queue wait, setup, and run. Report p50 and p95. Name the critical path and the cache hit rate.
+Follow `references/measure.md`. Split wait, setup, and run from job and step timestamps. Sample the last ~20 successful runs of the current workflow shape on the default branch, plus the latest run. Compare older history and flag regressions.
 
 No run history: time the local build, test, and lint commands. Mark those numbers as local.
 
@@ -31,11 +31,11 @@ Cite the sample size. A finding cites a measured number or is marked as an estim
 
 ## Diagnose
 
-Score only numbered checks that apply.
+Score only numbered checks that apply. A timeout is a failure. Read cache restore lines in logs. Check workers, including `workers=1`.
 
 ## Rank
 
-Rank fixes by time saved on the critical path, then effort, then risk. Biggest time bucket first.
+Rank fixes by critical-path wall time saved, then effort, then risk. Biggest wall bucket first. Report runner minutes apart from wall time.
 
 ## Guardrails
 
@@ -45,6 +45,6 @@ Paid services, secrets, runner size, and coverage changes are owner decisions. L
 
 ## Output
 
-When `audit` calls this skill, return raw findings only. No full report wrapper. Each finding has ID, skill, check, severity, evidence, and status. Cite `file:line` and the measured number, or mark the finding as an estimate. Put paid services, secrets, runner cost, and coverage changes in a separate owner-decision list.
+When `audit` calls this skill, return raw findings only, plus a compact ci block: critical path with p50/p95, top ranked fixes with saves/effort/risk, and the owner-decision list. Each finding has ID, skill, check, severity, evidence, and status. Cite `file:line` and the measured number, or mark the finding as an estimate.
 
 Standalone, follow the ledger when it exists. Follow `references/report.md`. Done when every finding cites measured numbers or is marked as an estimate.

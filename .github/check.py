@@ -72,7 +72,10 @@ siblings = [
     "seo",
 ]
 for name in siblings:
-    for rel in (f"{name}/SKILL.md", f"{name}/references/checks.md", f"{name}/references/ledger.md"):
+    needed = [f"{name}/SKILL.md", f"{name}/references/checks.md", f"{name}/references/ledger.md"]
+    if name == "ci":
+        needed.extend(["ci/references/measure.md", "ci/references/report.md"])
+    for rel in needed:
         path = audit_dir.parent / rel
         if not path.is_file():
             errors.append(f"missing sibling {path.relative_to(root)}")
