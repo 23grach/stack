@@ -1,6 +1,6 @@
 # UX checks
 
-Report only these numbered checks. Finding ID is `ux-<n>-<path>[:symbol]`.
+Evaluate every numbered check. Record pass, fail, or n-a. Report only fails. Finding ID is `ux-<n>-<path>[:symbol]`.
 
 ## Touch, viewport, and keyboard
 

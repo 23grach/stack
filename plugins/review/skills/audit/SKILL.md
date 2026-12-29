@@ -6,7 +6,7 @@ argument-hint: "[code|design] [path or scope]"
 
 # Audit
 
-This skill is read-only except `.audit/findings.md`. That ledger is the only file this skill may write in the target. Do not edit any other path. Do not commit the ledger unless the owner asks.
+This skill is read-only except `.audit/findings.md`. That ledger is the only file this skill may write in the target. Do not edit any other path. Tell the user to commit the ledger so every later chat or agent reads the same IDs. Without it, runs are independent. Do not commit the ledger unless the owner asks.
 
 The final reply is the report. Start with the verdict line.
 
@@ -61,13 +61,13 @@ With no zone shortcut, fan out parallel read-only subagents across applicable gr
 
 With a zone shortcut (`code` or `design`), a tiny scope such as a single file or a small diff, or a host with no subagent tool, run a single pass.
 
-Each subagent returns compact findings only: ID, skill, check, severity, evidence, status. `ci` also returns a compact ci block: critical path with p50/p95, top ranked fixes with saves/effort/risk, and the owner-decision list. The orchestrator vets, deduplicates, writes the ledger, and writes one final report.
+Each subagent evaluates every numbered check and returns pass/fail/n-a per check, plus compact findings only: ID, skill, check, severity, evidence, status. `ci` also returns a compact ci block: critical path with p50/p95, top ranked fixes with saves/effort/risk, and the owner-decision list. The orchestrator vets, deduplicates by location plus cause, writes the ledger, and writes one final report.
 
 ## Run and merge
 
-1. Run applicable skills as described in Execution mode. Ask each for findings only. On a re-run, pass the ledger IDs and limit new search to ledger items plus files changed since `commit`.
+1. Run applicable skills as described in Execution mode. Ask each to evaluate every numbered check and return pass/fail/n-a plus findings. On a re-run, pass the ledger IDs and limit new search to ledger items plus files changed since `commit`.
 2. Drop a finding with no evidence, no numbered check, or a taste claim. Keep the existing exempt list: centered modal origin, `linear` on a spinner, a long marketing intro, Tailwind v4 `hover:`.
-3. Deduplicate by ID. Fold the same root cause into one row. If one fix solves another row, fold it. Keep the higher severity on conflict. Fold Lighthouse failures the same way.
+3. Deduplicate by ID. Fold the same root cause into one row by location plus cause, including across checks and skills. If one fix solves another row, fold it. Keep the higher severity on conflict. Record dropped IDs as aliases. Fold Lighthouse failures the same way.
 4. Prefer a cheap real run (read-only test, build, lint, or typecheck) over static guesses when verifying runtime behavior.
 5. Clearly mark any unproven runtime claim as a static-reading hypothesis rather than a confirmed runtime failure. Drop it unless a numbered check still has other evidence.
 6. Write `.audit/findings.md` as described in `references/ledger.md`. Then write the report as described in Output.
@@ -79,4 +79,4 @@ Fixes happen only in a follow-up after the user names rows. This skill does not 
 
 ## Output
 
-Find the `huh` skill on disk and follow it. After a full skills install it is often `../huh/SKILL.md` next to this skill. A review-only plugin install does not include `huh`; look in other installed skill folders or a writing plugin. Keep the huh report shape. Add the finding ID and severity (`high` / `medium` / `low`) on each fix row. Put `low` items on a separate minor list that never blocks. When `ci` ran, keep a compact ci block in the combined report: critical path with p50/p95, top ranked fixes with saves/effort/risk, and the owner-decision list. If `huh` is not on disk, write a simple plain report with zero emojis: `> **Verdict:**` (1-2 short sentences), a table (`#`, `ID`, `Severity`, `What's wrong`, `How to fix it`, `What will change`) for `high` and `medium` with evidence for `high` items, a short minor list for `low`, the compact ci block when `ci` ran, a short `Needs human / device` list only if manual checks remain, and `Pick row numbers to work on, or start with the high rows.`
+Find the `huh` skill on disk and follow it. After a full skills install it is often `../huh/SKILL.md` next to this skill. A review-only plugin install does not include `huh`; look in other installed skill folders or a writing plugin. Keep the huh report shape. Add the finding ID and severity (`high` / `medium` / `low`) on each fix row. Put `low` items on a separate minor list that never blocks. When `ci` ran, keep a compact ci block in the combined report: critical path with p50/p95, top ranked fixes with saves/effort/risk, and the owner-decision list. Tell the user to commit `.audit/findings.md` so every later chat or agent reads the same IDs. If `huh` is not on disk, write a simple plain report with zero emojis: `> **Verdict:**` (1-2 short sentences), a table (`#`, `ID`, `Severity`, `What's wrong`, `How to fix it`, `What will change`) for `high` and `medium` with evidence for `high` items, a short minor list for `low`, the compact ci block when `ci` ran, a short `Needs human / device` list only if manual checks remain, a line asking the user to commit `.audit/findings.md`, and `Pick row numbers to work on, or start with the high rows.`

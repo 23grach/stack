@@ -1,6 +1,6 @@
 # Security checks
 
-Report only these numbered checks. Finding ID is `security-<n>-<path>[:symbol]`.
+Evaluate every numbered check. Record pass, fail, or n-a. Report only fails. Finding ID is `security-<n>-<path>[:symbol]`.
 
 Committed secrets, env files, debug output, and lockfile pinning belong in `release`. Skip those checks here.
 

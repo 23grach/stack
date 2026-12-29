@@ -1,8 +1,8 @@
 # CI checks
 
-Report only these numbered checks. Finding ID is `ci-<n>-<path>[:symbol]`.
+Evaluate every numbered check. Record pass, fail, or n-a. Report only fails. Finding ID is `ci-<n>-<path>[:symbol]`.
 
-Score only checks that apply. Tool names are examples. Cite measured numbers, or mark the finding as an estimate. Follow `measure.md` for buckets, sample, cache, tests, matrix, wall time, and deploy.
+Evaluate every numbered check. Record pass, fail, or n-a. Report only fails. Tool names are examples. Cite measured numbers, or mark the finding as an estimate. Follow `measure.md` for buckets, sample, cache, tests, matrix, wall time, and deploy.
 
 1. **Repeated work.** The same install, build, lint, or test runs more than once in one pipeline or across jobs that could share an artifact. Repeated work on the critical path is a finding.
 2. **Serial jobs.** Jobs that do not depend on each other still wait in a chain. The extra wait is the serial gap on the critical path.

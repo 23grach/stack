@@ -1,6 +1,6 @@
 # Accessibility checks
 
-Report only these numbered checks. Finding ID is `accessibility-<n>-<path>[:symbol]`.
+Evaluate every numbered check. Record pass, fail, or n-a. Report only fails. Finding ID is `accessibility-<n>-<path>[:symbol]`.
 
 Target Lighthouse Accessibility 100. A miss on these checks is a finding.
 

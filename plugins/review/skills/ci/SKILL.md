@@ -15,7 +15,7 @@ Any CI, build, test, or deploy stack. Tool names in the checks are examples.
 
 Skip when the target has no CI, build, test, lint, or deploy path.
 
-Load `references/checks.md`, `references/ledger.md`, and `references/measure.md`. Score only numbered checks that apply. A finding needs evidence and a stable ID. Drop taste and "could be better".
+Load `references/checks.md`, `references/ledger.md`, and `references/measure.md`. Evaluate every numbered check. Record pass, fail, or n-a. Report only fails. A finding needs evidence and a stable ID. Drop taste and "could be better".
 
 ## Map
 
@@ -31,7 +31,7 @@ Cite the sample size. A finding cites a measured number or is marked as an estim
 
 ## Diagnose
 
-Score only numbered checks that apply. A timeout is a failure. Read cache restore lines in logs. Check workers, including `workers=1`.
+Evaluate every numbered check. Record pass, fail, or n-a. Report only fails. A timeout is a failure. Read cache restore lines in logs. Check workers, including `workers=1`.
 
 ## Rank
 
@@ -45,6 +45,6 @@ Paid services, secrets, runner size, and coverage changes are owner decisions. L
 
 ## Output
 
-When `audit` calls this skill, return raw findings only, plus a compact ci block: critical path with p50/p95, top ranked fixes with saves/effort/risk, and the owner-decision list. Each finding has ID, skill, check, severity, evidence, and status. Cite `file:line` and the measured number, or mark the finding as an estimate.
+When `audit` calls this skill, return every check result plus raw findings only, plus a compact ci block: critical path with p50/p95, top ranked fixes with saves/effort/risk, and the owner-decision list. Each finding has ID, skill, check, severity, evidence, and status. Cite `file:line` and the measured number, or mark the finding as an estimate.
 
 Standalone, follow the ledger when it exists. Follow `references/report.md`. Done when every finding cites measured numbers or is marked as an estimate.

@@ -1,6 +1,6 @@
 # Codebase checks
 
-Report only these numbered checks. Finding ID is `codebase-<n>-<path>[:symbol]`.
+Evaluate every numbered check. Record pass, fail, or n-a. Report only fails. Finding ID is `codebase-<n>-<path>[:symbol]`.
 
 Agents copy the nearest example, search the tree, and follow whatever the repo can check. Move a prose rule into structure, a type, a lint, a hook, or CI. Keep comments and instruction files for judgment the code cannot hold.
 

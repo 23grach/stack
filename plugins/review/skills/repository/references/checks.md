@@ -1,6 +1,6 @@
 # Repository checks
 
-Report only these numbered checks. Finding ID is `repository-<n>-<path>[:symbol]`.
+Evaluate every numbered check. Record pass, fail, or n-a. Report only fails. Finding ID is `repository-<n>-<path>[:symbol]`.
 
 ## Description
 

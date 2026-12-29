@@ -1,6 +1,6 @@
 # Design checks
 
-Report only these numbered checks. Finding ID is `design-<n>-<path>[:symbol]`.
+Evaluate every numbered check. Record pass, fail, or n-a. Report only fails. Finding ID is `design-<n>-<path>[:symbol]`.
 
 ## Shared system
 

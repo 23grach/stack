@@ -1,6 +1,6 @@
 # Performance checks
 
-Report only these numbered checks. Finding ID is `performance-<n>-<path>[:symbol]`.
+Evaluate every numbered check. Record pass, fail, or n-a. Report only fails. Finding ID is `performance-<n>-<path>[:symbol]`.
 
 Skip UI-only checks when the target has no UI.
 

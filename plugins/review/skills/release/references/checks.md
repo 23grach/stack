@@ -1,6 +1,6 @@
 # Release checks
 
-Report only these numbered checks. Finding ID is `release-<n>-<path>[:symbol]`.
+Evaluate every numbered check. Record pass, fail, or n-a. Report only fails. Finding ID is `release-<n>-<path>[:symbol]`.
 
 Lighthouse Best Practices includes HTTPS, no mixed content, no deprecated browser APIs, and images that keep their intrinsic aspect ratio. Those checks live here.
 
