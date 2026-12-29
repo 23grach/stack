@@ -21,6 +21,7 @@ body:
         - design
         - accessibility
         - performance
+        - ci
         - motion
         - ux
         - seo

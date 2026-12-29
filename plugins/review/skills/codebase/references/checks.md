@@ -1,5 +1,7 @@
 # Codebase checks
 
+Evaluate every numbered check. Record pass, fail, or n-a. Report only fails. Finding ID is `codebase-<n>-<path>[:symbol]`.
+
 Agents copy the nearest example, search the tree, and follow whatever the repo can check. Move a prose rule into structure, a type, a lint, a hook, or CI. Keep comments and instruction files for judgment the code cannot hold.
 
 1. **Nearest sample.** Keep one current sample next to the work. Delete leftover APIs, compatibility wrappers, unused fallback paths, stub files, and dead code.

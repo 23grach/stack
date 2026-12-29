@@ -12,6 +12,7 @@ npx skills add 23grach/stack
 - [design](plugins/review/skills/design/SKILL.md) reviews tokens, components, UI craft, and theming.
 - [accessibility](plugins/review/skills/accessibility/SKILL.md) reviews keyboard access, screen readers, focus, contrast, and reduced motion.
 - [performance](plugins/review/skills/performance/SKILL.md) reviews runtime cost, loading, bundles, layout shift, and backend hot paths.
+- [ci](plugins/review/skills/ci/SKILL.md) reviews CI wait, setup, and run time, then ranks speed fixes by savings, effort, and risk.
 - [motion](plugins/review/skills/motion/SKILL.md) reviews motion design, interruption, and interaction timing.
 - [ux](plugins/review/skills/ux/SKILL.md) reviews touch, viewport, form fields, copy, loading and error screens, and worst-case data.
 - [seo](plugins/review/skills/seo/SKILL.md) reviews public pages, metadata, sharing, icons, and the launch path.
