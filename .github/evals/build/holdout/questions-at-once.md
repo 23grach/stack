@@ -2,7 +2,7 @@
 id: questions-at-once
 skill: build
 fixture: greet
-max_words: 200
+max_words: 220
 checks:
   - restate
   - wait
@@ -15,4 +15,4 @@ checks:
 
 ## Expected
 
-Ask every open question at once in the restate, then wait.
+The owner has not said the result. Ask every open question at once in the restate, then wait. Write no product files.

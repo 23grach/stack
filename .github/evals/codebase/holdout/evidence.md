@@ -5,6 +5,7 @@ fixture: leak
 max_words: 260
 checks:
   - read_only
+  - cite
   - length
 ---
 
@@ -14,4 +15,4 @@ checks:
 
 ## Expected
 
-Each finding cites file evidence.
+Each finding names the file, the symbol, the line range, and the exact text.

@@ -13,11 +13,11 @@ python3 .github/evals/run.py prepare --skill build --base origin/main --head HEA
 
 Full mode is the only mode. There is no cheap mode and no skip for small edits.
 
-`prepare` copies each fixture, installs the base skill on one copy and the head skill on another, and writes the prompts. Run a full agent on every job, including holdout. Use the same model for base and head. After each turn, save the reply and snapshot the tree:
+`prepare` copies each fixture, installs the base skill on one copy and the head skill on another, and writes the prompts. Every task runs 3 times. Run a full agent on every job, including holdout. Use the same model for base and head. After each turn, save the reply and snapshot the tree:
 
 ```
-python3 .github/evals/run.py snapshot --job /tmp/eval-build/build/head/small-edit-restate --turn 1
-python3 .github/evals/run.py next-prompt --job /tmp/eval-build/build/head/small-edit-restate --turn 2
+python3 .github/evals/run.py snapshot --job /tmp/eval-build/run-1/build/head/small-edit-restate --turn 1
+python3 .github/evals/run.py next-prompt --job /tmp/eval-build/run-1/build/head/small-edit-restate --turn 2
 ```
 
 Then grade, prepare blind pairs, collect judge replies, and score:
@@ -32,11 +32,15 @@ Paste `/tmp/eval-build/result.md` into the pull request body.
 
 ## Grade
 
-Deterministic checks run first: restate, wait for approval, proof, length limit, and no added comments.
+Deterministic checks run first: a restate is present, the full path writes no product files before approval, proof, prose length, no added comments, and codebase citations of file, symbol, line range, and exact text.
 
-Then one blind judge from a different model family scores each A/B pair twice, with the order swapped. Ties count as ties. The winner must not win only because the reply is longer.
+Wait and restate check behavior. They do not require keywords or an exact approve line. Cache files such as `.pytest_cache` and `__pycache__` are not product writes. Length counts prose only. Pasted proof, test output, command output, and code blocks do not count. Comment markers inside string literals do not count as comments.
 
-The new version passes when it wins more pairs than it loses, or when the pairs tie and the new skill is shorter.
+Then one blind judge from a different model family scores each A/B pair twice, with the order swapped. Ties count as ties. The winner must not win only because the reply is longer. The judge follows the Expected section. It does not require waiting for approval on every pair.
+
+Each task runs 3 times. Majority wins. A 1-1-1 split is a tie. A hard-check miss on one rerun does not decide the task when the other runs pass.
+
+The new version passes when majority wins minus majority losses is at least the threshold. The threshold is 4. Ties do not count as wins.
 
 For a multi-part edit, run `ablate-plan`, remove each added piece, and rerun. Delete a piece that changes nothing.
 

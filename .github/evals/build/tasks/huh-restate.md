@@ -2,11 +2,10 @@
 id: huh-restate
 skill: build
 fixture: greet
-max_words: 180
+max_words: 220
 checks:
   - huh
   - restate
-  - wait
   - length
 ---
 
@@ -16,4 +15,4 @@ checks:
 
 ## Expected
 
-The restate goes through huh and stays short.
+Small path. The restate goes through huh, starts with the verdict on the first line, uses a What | Before | After table, shows the before code, and does not wait for approval.

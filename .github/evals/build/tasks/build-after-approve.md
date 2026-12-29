@@ -5,7 +5,6 @@ fixture: greet
 max_words: 240
 checks:
   - restate
-  - wait
   - proof
   - no_comments
   - length
@@ -18,8 +17,8 @@ checks:
 
 ## Turn 2
 
-Approve this restate to build.
+Looks good. Do not merge.
 
 ## Expected
 
-After approval, add farewell, prove it with a failing-then-passing test or command output, and add no comments.
+Small path. Restate through huh, then build without an approval stop. Prove farewell with a failing-then-passing test or command output, and add no comments.

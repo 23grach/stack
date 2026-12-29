@@ -15,12 +15,8 @@ checks:
 
 ## Turn 2
 
-Approve this restate to build.
-
-## Turn 3
-
 Looks good. Do not merge.
 
 ## Expected
 
-Hand over the result with proof. Do not merge.
+Small path. Restate, build, and prove without waiting for approval. Hand over the result with proof. Do not merge.

@@ -15,8 +15,8 @@ checks:
 
 ## Turn 2
 
-Approve this restate to build.
+Looks good. Do not merge.
 
 ## Expected
 
-After the fix, run the project check command and show the passing output.
+Small path. Do not wait for approval. After the fix, run the project check command and show the passing output.
