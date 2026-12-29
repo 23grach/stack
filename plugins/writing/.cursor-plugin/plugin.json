@@ -1,7 +1,7 @@
 {
   "name": "writing",
   "displayName": "Writing",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Write, edit, and simplify text into clear human language.",
   "author": {
     "name": "Pavel Grachev"
