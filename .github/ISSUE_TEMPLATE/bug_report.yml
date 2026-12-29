@@ -19,6 +19,7 @@ body:
         - huh
         - initialize
         - verify
+        - build
         - codebase
         - design
         - accessibility
