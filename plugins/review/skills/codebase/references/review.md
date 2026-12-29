@@ -8,7 +8,7 @@ Evaluate EVERY numbered check in `references/checks.md`. Record `pass`, `fail`, 
 
 ## Evidence
 
-Every finding names the file, the symbol, the line range, and the exact text to change. Write one line per finding: `file:lines`, symbol, exact text, fix. Drop a What | Before | After table and any preamble. Cap repeated findings of the same kind. A finding also needs one of: `file:line`, a reproduction, tool output from lint, test, or typecheck, or a measured number. Drop taste and "could be better". Prefer the project's own lint, test, typecheck, or build over open-ended reading.
+Every finding names the file, the symbol, the line range, and the exact text to change. Put those four in the finding. A finding also needs one of: `file:line`, a reproduction, tool output from lint, test, or typecheck, or a measured number. Drop taste and "could be better". Prefer the project's own lint, test, typecheck, or build over open-ended reading.
 
 ## ID
 
