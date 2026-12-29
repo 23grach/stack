@@ -26,7 +26,7 @@ Give a short plain restate: what, where, what stays untouched, and how it will b
 
 ## Prove
 
-Prove each approved line with a test that failed before and passes after, before and after screenshots, command output, or numbers. Show the project check command output. Name each untouched file. "It builds" is not proof.
+Prove each approved line with a test that failed before and passes after, before and after screenshots, command output, or numbers. Show the project check command output. Name each untouched file. Write no comments in the code. Keep the proof report short. "It builds" is not proof.
 
 Prove every change through `/verify`. Find the `verify` skill on disk and follow it. In this repo it is `../verify/SKILL.md`. After install, look in other installed skill folders or a workflow plugin. Add a new feature-map file for each new feature without asking the owner. If the project has no verification skill yet, say so and use the project's existing checks. Do not create a verification skill.
 
@@ -38,7 +38,7 @@ Mechanical rules go into linters, checks, and CI. Never into `AGENTS.md`. A repe
 
 Classify each owner correction. Project-specific means this product or a project rule. After the same project correction twice, add the linter or test yourself in the same pull request and mention it in the report. Do not ask first. Skill-behavior means this skill skipped a step or broke its own rule. File that feedback to 23grach/stack.
 
-File skill feedback with `gh issue create --repo 23grach/stack --label skill-feedback --label skill:<name>`. Use the template. Never paste raw quotes. Include nothing private. Add a task link only when that repo is public. Do not put a stack token in the product environment. If `gh` fails, add a `Skill feedback` block to the product pull request body instead.
+File skill feedback with `gh issue create --repo 23grach/stack --assignee 23grach --label skill-feedback --label skill:<name>` and `--label bug` or `--label enhancement`. Fill every template field. Skip milestone and projects. Never paste raw quotes. Include nothing private. Add a project link only when that repo is public. Do not put a stack token in the product environment. If `gh` fails, add a `Skill feedback` block with the same fields to the product pull request body instead.
 
 Verification grows with the app. The first runnable feature adds the first way to check it in the same pull request. Each later feature adds its own check to the same command.
 

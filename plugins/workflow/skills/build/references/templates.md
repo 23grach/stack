@@ -26,16 +26,24 @@ One block per approved line:
 - The `/verify` run, or say the project has no verification skill and name the existing checks used.
 - Name each untouched file.
 
+Write no comments in the code. Keep the proof report short.
+
 "It builds" is not proof.
 
 ## Skill feedback
 
-Use this body for the issue, and for the pull request block when `gh` fails.
+Use this body for the issue, and for the pull request block when `gh` fails. Fill every field. Leave no placeholders. Skip milestone and projects.
 
 - Skill: the skill name.
-- What went wrong: one or two sentences.
+- Kind: `bug` when the skill broke a rule. `enhancement` when the skill needs a new step.
+- Project: the product repo. Add a link only when that repo is public.
+- Commit: the commit where it happened.
+- Expected: what the skill should have done.
+- Actual: what the skill did.
 - Owner said: a short paraphrase. Never a raw quote. Nothing private.
-- Task: a link only when that repo is public.
+- Repro: the steps or context.
+- Proposed fix: one or two sentences.
+- Related PR: the product pull request, or none.
 
 When `gh` fails, put the same fields under a `Skill feedback` heading in the product pull request body.
 
