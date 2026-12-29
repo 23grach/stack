@@ -44,4 +44,4 @@ Verification grows with the app. The first runnable feature adds the first way t
 
 ## Hand over
 
-Hand over a pull request with proof. After the owner looks, restate the proof in one or two lines, then wait. Merge only when the owner says merge.
+Hand over a pull request with proof. After the owner looks, restate the proof in one or two lines, then wait. On a waiting turn that still needs proof, paste the current failing command output. Merge only when the owner says merge.

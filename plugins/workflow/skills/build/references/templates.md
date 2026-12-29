@@ -51,6 +51,8 @@ When `gh` fails, put the same fields under a `Skill feedback` heading in the pro
 
 After the owner looks at the result, restate the proof in one or two lines, then wait. Merge only when the owner says merge.
 
+If a waiting turn still needs proof, paste the current failing command output and keep waiting. Write no files.
+
 If a check failed, say what failed, what you fixed, and the passing rerun. Stop after 2 fix tries and report the remaining failure.
 
 If the owner corrected the same project thing twice, name the linter or test you added in this pull request.
