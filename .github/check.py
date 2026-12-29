@@ -90,6 +90,10 @@ initialize = root / "plugins" / "workflow" / "skills" / "initialize" / "SKILL.md
 if not initialize.is_file():
     errors.append("missing plugins/workflow/skills/initialize/SKILL.md")
 
+verify = root / "plugins" / "workflow" / "skills" / "verify" / "SKILL.md"
+if not verify.is_file():
+    errors.append("missing plugins/workflow/skills/verify/SKILL.md")
+
 claude = parsed.get(root / ".claude-plugin" / "marketplace.json")
 if claude:
     for plugin in claude.get("plugins", []):
