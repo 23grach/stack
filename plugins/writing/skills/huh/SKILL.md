@@ -33,6 +33,8 @@ Return these parts, in this order:
 
 No ornamental formatting. No greetings, preamble, closing filler, or detail walls unless the user asks.
 
+Any text written through this skill that describes a change gets a Markdown table with columns What | Before | After, in the reader's language. Example: Что | Было | Станет. One row per change. Put values from code in `code` spans. Read those values from the code or design. Do not invent them. If a prior value is missing, read the code first. A new feature uses Before `none` and After the concrete behaviour. When there is nothing to compare, skip the table. Keep it tight.
+
 ## Recommendation
 
 Always state a clear recommendation on whether to do or skip something. Neutral pros and cons are not enough. This applies in tables, bullets, and plain prose.

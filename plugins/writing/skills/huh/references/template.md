@@ -40,3 +40,15 @@ Use a plain sentence when the reply is one choice.
 > **Verdict:** Keep the current cache. Skip the rewrite.
 
 Keep the current cache (recommended). Skip the rewrite. The cache already hits the speed target.
+
+## Example 4: Before / After
+
+Use this for any change text written through this skill. One row per change. Reader's language. Values from code in `code` spans. Skip the table when there is nothing to compare.
+
+> **Verdict:** Make the lines thicker.
+
+| What | Before | After |
+| --- | --- | --- |
+| Line stroke | `0.5` | `0.75` |
+
+A new feature uses Before `none`. After is the concrete behaviour.

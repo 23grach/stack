@@ -29,4 +29,4 @@ npx skills add 23grach/stack
 
 - [initialize](plugins/workflow/skills/initialize/SKILL.md) asks the owner for personal rules, drafts a short AGENTS.md plus checks, and on a later run updates only what changed.
 - [verify](plugins/workflow/skills/verify/SKILL.md) creates a project-local verification skill and feature map when they are missing, or adds only what is missing, then runs verification once.
-- [build](plugins/workflow/skills/build/SKILL.md) restates a change, waits for one approval, builds it, proves each approved line, and hands over a pull request.
+- [build](plugins/workflow/skills/build/SKILL.md) sizes a change, builds and reviews it, and hands over one pull request.

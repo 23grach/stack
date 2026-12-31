@@ -736,8 +736,9 @@ def cmd_validate(_args):
             for path in sorted(hold_dir.glob("*.md")):
                 hold.append(parse_task(path))
         if skill in WORKFLOW_SKILLS:
-            if not (5 <= len(tasks) <= 10):
-                errors.append(f"{skill}: need 5-10 tasks, found {len(tasks)}")
+            max_tasks = 12 if skill == "build" else 10
+            if not (5 <= len(tasks) <= max_tasks):
+                errors.append(f"{skill}: need 5-{max_tasks} tasks, found {len(tasks)}")
             if not (2 <= len(hold) <= 3):
                 errors.append(f"{skill}: need 2-3 holdout tasks, found {len(hold)}")
         else:
