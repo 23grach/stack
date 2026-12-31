@@ -40,7 +40,7 @@ If a small task stops being small, switch to the full path and ask the owner one
 
 ## Prove
 
-Prove each line with a test that failed before and passes after, screenshots, command output, or numbers. Paste the failing command output, then the passing command output. Do not summarize those outputs. If a unit test can pass while the live command still fails, drive that command and paste its output. Leave a weak existing test unchanged unless the task asks. Write no comments in the code, even if asked. Name each untouched file. Keep the proof report short: one block per feature, paste the outputs, do not repeat the restate. "It builds" is not proof.
+Prove each line with a test that failed before and passes after, screenshots, command output, or numbers. Tests cover boundary values and state transitions. For a pure function, generate property-based inputs with a library the repo already uses. Paste the failing command output, then the passing command output. Do not summarize those outputs. If a unit test can pass while the live command still fails, drive that command and paste its output. Leave a weak existing test unchanged unless the task asks. Write no comments in the code, even if asked. Name each untouched file. Keep the proof report short: one block per feature, paste the outputs, do not repeat the restate. "It builds" is not proof.
 
 Prove every change through `/verify` when that skill exists. Find it on disk. In this repo: `../verify/SKILL.md`. If none exists, say so and use the project's existing checks. Do not create a verification skill. Do not narrate `/verify` setup.
 
@@ -48,7 +48,7 @@ Run the project check command. If it fails, fix it yourself, up to 2 tries.
 
 ## Review
 
-Separate reviewer, different model when available, otherwise a fresh context. Input: the feature line, the diff, and `/verify` when it exists. Drive the app, collect evidence. Run reviewer and `/verify` in parallel when `/verify` exists.
+Separate reviewer, different model when available, otherwise a fresh context. Input: the feature line, the diff, and `/verify` when it exists. Drive the app, collect evidence. Run reviewer and `/verify` in parallel when `/verify` exists. The reviewer flags a fix that relies on an arbitrary delay or sleep, retrying a call until it works, undocumented API behavior, or generated code nobody understood.
 
 A reproducible failure goes back to the builder until it passes. Nitpicks never block and go into the report. Small path: 1 review round, a second only on a reproducible failure. Full path: max 2 rounds for non-repro findings.
 

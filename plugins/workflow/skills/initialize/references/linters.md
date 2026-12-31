@@ -14,3 +14,7 @@ Install only tools the repo is missing, and only ones that fit the detected lang
 Empty project: install none of these. Later run: install none of these.
 
 Put mechanical rules in that linter's config. Each failure names the fix. Keep existing tests and CI. Add a CI workflow only when the repo has none. If CI exists, add the new checks to that workflow. If a dropped rule is the only job of a check, remove that check. Keep a script that still runs tests or other rules.
+
+Enable the existing linter rule that flags a non-exhaustive switch or match over variants. Enable the existing linter rule that flags an unclosed file, connection, timer, or subscription, including on the error path.
+
+When the owner's rules include a no-comments rule, configure that linter to ban comments except linter directives and license headers. Do not put that rule in `AGENTS.md`.
