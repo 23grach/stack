@@ -15,3 +15,4 @@ Lighthouse Best Practices includes HTTPS headers, CSP, and safe cross-origin lin
 7. Set `rel="noopener"` on `target="_blank"` links and restrict cross-origin `postMessage` / window access.
 8. Dependencies. Flag a known-vulnerable package.
 9. Trust boundary. The server must not trust a client-supplied id, price, role, or permission. A client check alone is a finding.
+10. Deny by default. Defaults deny. A missing auth or validation check fails closed.

@@ -11,7 +11,7 @@ Agents copy the nearest example, search the tree, and follow whatever the repo c
 5. **File size.** Count source, tests, and styles. Skip docs, generated files, lockfiles, fixtures, and snapshots. Flag widespread files over 400 lines.
 6. **Referenced shared modules.** Import a shared module at each use. The same helper written again in two or more places is a finding.
 7. **Readable repo state.** The working tree holds the current task. Commits are small and say what changed. Skip when there is no git history.
-8. **One schema.** One type or model plus its validator in one module. Parse untyped input once at the boundary. A state the domain does not allow must be impossible to store.
+8. **One schema.** One type or model plus its validator in one module. Parse untyped input once at the boundary. A state the domain does not allow must be impossible to store. Parse and check inputs at the boundary. Reject a value the contract does not allow.
 9. **Instruction file.** Short, at the root, plus one per project. Say only what the code cannot. Every path, script, and command it names must exist.
 10. **Done command and proof.** Document the done command and a fast check for one file or package. Also name how to prove runtime behavior: an end-to-end check, a verification skill, or a feature map. A successful compile is not proof.
 11. **Hard rules are checked.** Encode each rule in structure, then a type, then a lint or test, and only then a doc. Each "never" or "must" has a check that prints the rule and the fix.
@@ -27,4 +27,5 @@ Agents copy the nearest example, search the tree, and follow whatever the repo c
 21. **Mixed responsibilities.** A module that changes for unrelated reasons is a finding.
 22. **Layer boundary.** A module imports a layer it must not, or reaches into another module's internals. An external service SDK is called from one module only. Skip the layer part when the repo has no layers.
 23. **Release resources.** Whoever opens a file, connection, timer, or subscription closes it, including on the error path.
-24. **Shared mutable data.** Shared mutable data that two tasks can write is checked for lost updates.
+24. **Shared mutable data.** Shared mutable data that two tasks can write is checked for lost updates. Shared mutable state that two tasks can write is a finding unless one owner serializes access.
+25. **Inheritance tax.** Deep inheritance used only to share code is a finding. Prefer composition.

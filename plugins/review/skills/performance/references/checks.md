@@ -71,5 +71,5 @@ The Layout Instability API misses transforms, cross-origin iframes, and in-place
 ## Concurrency and complexity
 
 40. Independent async requests run in parallel.
-41. Shared mutable data is checked for lost updates.
+41. Shared mutable data is checked for lost updates. Shared mutable state that two tasks can write is a finding unless one owner serializes access.
 42. Nested loops over the same data, or repeated lookups in an array that should be a map or set, are a finding.
