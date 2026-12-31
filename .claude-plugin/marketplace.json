@@ -1,7 +1,7 @@
 {
   "name": "stack",
   "description": "Plain markdown skills that teach coding agents to work better in your projects.",
-  "version": "0.5.6",
+  "version": "0.5.8",
   "owner": {
     "name": "Pavel Grachev"
   },
@@ -10,7 +10,7 @@
       "name": "review",
       "source": "./plugins/review",
       "description": "Review projects and catch real issues before shipping.",
-      "version": "0.5.6",
+      "version": "0.5.8",
       "author": {
         "name": "Pavel Grachev"
       },
@@ -29,7 +29,7 @@
       "name": "writing",
       "source": "./plugins/writing",
       "description": "Write, edit, and simplify text into clear human language.",
-      "version": "0.5.6",
+      "version": "0.5.8",
       "author": {
         "name": "Pavel Grachev"
       },
@@ -49,7 +49,7 @@
       "name": "workflow",
       "source": "./plugins/workflow",
       "description": "Initialize a project once and keep mechanical rules in checks.",
-      "version": "0.5.6",
+      "version": "0.5.8",
       "author": {
         "name": "Pavel Grachev"
       },
