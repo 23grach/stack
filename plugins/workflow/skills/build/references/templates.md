@@ -32,7 +32,7 @@ One block per feature:
 
 - The feature line.
 - What changed.
-- The proof: a test that failed before and passes after, before and after screenshots, command output, or numbers. Paste the failing command output, then the passing command output. Do not summarize those outputs. Name the project check command.
+- The proof: a test that failed before and passes after, before and after screenshots, command output, or numbers. Tests cover boundary values and state transitions. For a pure function, generate property-based inputs with a library the repo already uses. When the repo already runs a mutation tester, a surviving mutant on changed code is a finding. Paste the failing command output, then the passing command output. Do not summarize those outputs. Name the project check command.
 - If a unit test can pass while the live command still fails, drive that command, paste its output, and say the test is not enough. Leave the weak test unchanged unless the task asks.
 - If `/verify` exists, use it. If none exists, say so and name the existing checks used. Do not narrate `/verify` setup.
 - Name each untouched file.
