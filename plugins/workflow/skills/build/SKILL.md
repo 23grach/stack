@@ -1,14 +1,14 @@
 ---
 name: build
-description: Restates a change, waits for one approval, builds it, proves each approved line, and hands over a pull request.
+description: Sizes a change, builds and reviews it, and hands over one pull request.
 argument-hint: "[task]"
 ---
 
 # Build
 
-Minimum owner involvement. The only stops are approving the restate, looking at the result, and the owner saying merge.
+Minimum owner involvement. Stops: look at the result, a real blocker, and the owner saying merge. Full path also waits for one approval.
 
-Everything this skill says to the owner goes through `huh`: the restate, questions, and the result report with proof. Find the `huh` skill on disk and follow it. In this repo it is `../../../writing/skills/huh/SKILL.md`. After install, look in other installed skill folders or a writing plugin. Do not repeat `huh` rules here.
+Everything this skill says to the owner goes through `huh`. Find it on disk and follow it. In this repo it is `../../../writing/skills/huh/SKILL.md`. Do not repeat `huh` rules here.
 
 Load `references/templates.md`.
 
@@ -16,21 +16,51 @@ Load `references/templates.md`.
 
 Run `npx skills check` once. When a stack skill is outdated, update it yourself. Do not ask the owner. If the check fails, continue. Do not mention this unless it failed.
 
+## Size
+
+SMALL = one feature, <= ~3 files, no new dependencies, no API, data schema, or public contract change, and the task states the planned behavior. If the owner has not said what the result should be, ask every open question at once, write no files, and wait. Everything else takes the full path.
+
 ## Look
 
-Scale the first look with the task. For a small edit or a small bug, take a quick look at the file and go straight to the restate. Reproduce first only for a non-trivial bug.
+Scale the first look with the task. For a small edit or a small bug, take a quick look at the file. For a bug, reproduce it and keep the failing output. Read current values from the code before you describe a change.
+
+## Small path
+
+Take a quick look. Restate through `huh` before writing code. Start with `> **Verdict:**` and a What | Before | After table. Do not wait for approval. Put the same restate at the top of the pull request. No coordinator, no sub-branches, one agent. Failing test first, then fix. Write no comments in the code. Separate reviewer stays. Pull request, then `/huh` report, then the owner merges.
 
 ## Restate
 
-Give a short plain restate: what, where, what stays untouched, and how it will be proven. State the planned behavior the task implies. Ask every open question at once and mark the recommended option. Do not collapse distinct questions into one. Do not ask what the task already states. Write no files. Wait for the owner to approve. Then build.
+Full path only. Keep it short: one line per feature, where, what stays untouched, and how it will be proven. Ask every open question at once. Mark the recommended option. Do not collapse distinct questions into one. Do not ask what the task already states. Write no files. Do not run a command that writes cache, bytecode, or any other file. Wait for one approval. End with `Approve this restate to build.` The reviewer does not shape the restate. If the project has no verification skill, say so and name the existing check. Do not mention `/verify`.
+
+## Build
+
+Full path: after approval this agent coordinates. Same-file features sequential. Independent features parallel. Each feature gets its own sub-branch off the task branch. Input: its line, the owner's original words, `AGENTS.md`. Failing test, then build.
+
+If a small task stops being small, switch to the full path and ask the owner one question. Write no more files until that approval.
 
 ## Prove
 
-Prove each approved line with a test that failed before and passes after, before and after screenshots, command output, or numbers. Show the project check command output. Name each untouched file. Write no comments in the code. Keep the proof report short. "It builds" is not proof.
+Prove each line with a test that failed before and passes after, screenshots, command output, or numbers. Paste the failing command output, then the passing command output. Do not summarize those outputs. If a unit test can pass while the live command still fails, drive that command and paste its output. Leave a weak existing test unchanged unless the task asks. Write no comments in the code, even if asked. Name each untouched file. Keep the proof report short: one block per feature, paste the outputs, do not repeat the restate. "It builds" is not proof.
 
-Prove every change through `/verify`. Find the `verify` skill on disk and follow it. In this repo it is `../verify/SKILL.md`. After install, look in other installed skill folders or a workflow plugin. Add a new feature-map file for each new feature without asking the owner. If the project has no verification skill yet, say so and use the project's existing checks. Do not create a verification skill.
+Prove every change through `/verify` when that skill exists. Find it on disk. In this repo: `../verify/SKILL.md`. If none exists, say so and use the project's existing checks. Do not create a verification skill. Do not narrate `/verify` setup.
 
 Run the project check command. If it fails, fix it yourself, up to 2 tries.
+
+## Review
+
+Separate reviewer, different model when available, otherwise a fresh context. Input: the feature line, the diff, and `/verify` when it exists. Drive the app, collect evidence. Run reviewer and `/verify` in parallel when `/verify` exists.
+
+A reproducible failure goes back to the builder until it passes. Nitpicks never block and go into the report. Small path: 1 review round, a second only on a reproducible failure. Full path: max 2 rounds for non-repro findings.
+
+Stuck twice on the same failure: re-check the assumption. Owner only for a real blocker, one clear question.
+
+## Integrate
+
+Full path: merge passed features one at a time. Full check after each. Conflict: fix or send back. Final reviewer runs the whole app on the exact pull request commit, including that nothing else broke.
+
+## Speed
+
+Both paths: only affected tests while iterating. Full check once on the final pull request commit.
 
 ## Checks and rules
 
@@ -44,4 +74,4 @@ Verification grows with the app. The first runnable feature adds the first way t
 
 ## Hand over
 
-Hand over a pull request with proof. After the owner looks, restate the proof in one or two lines, then wait. On a waiting turn that still needs proof, paste the current failing command output. Merge only when the owner says merge.
+One pull request per task, only when every feature is done and proven. Report via `huh`: per feature what changed plus the failing output and the passing output, plus a preview link if the project has one. Keep reviewer notes to one line. Keep the report short. After the owner looks, keep that failing and passing output in the reply, then wait. Merge only when the owner says merge.
