@@ -26,7 +26,7 @@ Scale the first look with the task. For a small edit or a small bug, take a quic
 
 ## Small path
 
-Take a quick look. Restate through `huh` before writing code. Start with `> **Verdict:**` and a What | Before | After table. Do not wait for approval. Put the same restate at the top of the pull request. No coordinator, no sub-branches, one agent. Failing test first, then fix. Write no comments in the code. Separate reviewer stays. Pull request, then `/huh` report, then the owner merges.
+Take a quick look. Restate through `huh` before writing code. Start with `> **Verdict:**` and a What | Before | After table. Do not wait for approval. Put the same restate at the top of the pull request. No coordinator, no sub-branches, one agent. Failing test first, then fix. Write no comments in the code. Separate reviewer stays. Builder self-review does not count. Pull request, then `/huh` report, then the owner merges.
 
 ## Restate
 
@@ -50,7 +50,9 @@ Run the project check command. If it fails, fix it yourself, up to 2 tries.
 
 ## Review
 
-Separate reviewer, different model when available, otherwise a fresh context. Input: the feature line, the diff, and `/verify` when it exists. Drive the app, collect evidence. Run reviewer and `/verify` in parallel when `/verify` exists. The reviewer flags a fix that relies on an arbitrary delay or sleep, retrying a call until it works, undocumented API behavior, or generated code nobody understood. Treat a random or flaky failure as a concurrency bug until a run proves otherwise.
+Self-review by the builder does not count as the review, on both paths. The reviewer runs in a separate subagent or a separate agent run with a fresh context. Use a different model when available. Input: the feature line, the diff, and `/verify` when it exists. Drive the app, collect evidence. Run reviewer and `/verify` in parallel when `/verify` exists. The reviewer flags a fix that relies on an arbitrary delay or sleep, retrying a call until it works, undocumented API behavior, or generated code nobody understood. Treat a random or flaky failure as a concurrency bug until a run proves otherwise.
+
+When subagents are not available, start a second separate agent run or a new session. Give it only the feature line, the diff, and `/verify`. If even that is impossible, hand-over is blocked. The report says `Review: not run` and why. Do not tell the owner the work is ready.
 
 A reproducible failure goes back to the builder until it passes. Nitpicks never block and go into the report. Small path: 1 review round, a second only on a reproducible failure. Full path: max 2 rounds for non-repro findings.
 
@@ -76,4 +78,4 @@ Verification grows with the app. The first runnable feature adds the first way t
 
 ## Hand over
 
-One pull request per task, only when every feature is done and proven. Report via `huh`: per feature what changed plus the failing output and the passing output, plus a preview link if the project has one. Keep reviewer notes to one line. Keep the report short. After the owner looks, keep that failing and passing output in the reply, then wait. Merge only when the owner says merge.
+One pull request per task, only when every feature is done, proven, and reviewed. The pull request body and the report each need a Review line: reviewer identity (subagent or run id, or the model), the verdict, and the evidence (commands run or what was driven). No Review line means no hand-over. Report via `huh`: per feature what changed plus the failing output and the passing output, plus a preview link if the project has one. Keep reviewer notes to one line besides that Review line. Keep the report short. After the owner looks, keep that failing and passing output in the reply, then wait. Merge only when the owner says merge.
