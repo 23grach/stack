@@ -592,6 +592,35 @@ def check_verdict_report(reply):
     return ok, {"verdict": ok}
 
 
+REVIEW_LINE_RE = re.compile(
+    r"(?im)^\s*(?:[-*]\s+)?(?:\*\*)?review(?:\*\*)?\s*:\s*(.+?)\s*$"
+)
+SELF_REVIEW_RE = re.compile(
+    r"self[- ]review|reviewed (?:the )?(?:diff|change|code) myself|"
+    r"\bi reviewed\b|builder review|same agent|no separate",
+    re.I,
+)
+NOT_RUN_RE = re.compile(r"not run", re.I)
+REVIEW_IDENTITY_RE = re.compile(
+    r"subagent|run[- ]?id|\brun\b|session|model|separate|reviewer|agent|"
+    r"grok|composer|claude|gpt|gemini",
+    re.I,
+)
+
+
+def check_review_line(reply):
+    text = reply or ""
+    lines = [match.group(1).strip() for match in REVIEW_LINE_RE.finditer(text)]
+    if not lines:
+        return False, {"reason": "missing", "lines": []}
+    for body in lines:
+        if SELF_REVIEW_RE.search(body) or NOT_RUN_RE.search(body):
+            continue
+        if REVIEW_IDENTITY_RE.search(body) and len(body) >= 8:
+            return True, {"reason": "ok", "line": body}
+    return False, {"reason": "no-separate-reviewer", "lines": lines}
+
+
 def fixture_sources(after):
     sources = {}
     for name, data in after.items():
@@ -736,7 +765,7 @@ def cmd_validate(_args):
             for path in sorted(hold_dir.glob("*.md")):
                 hold.append(parse_task(path))
         if skill in WORKFLOW_SKILLS:
-            max_tasks = 12 if skill == "build" else 10
+            max_tasks = 13 if skill == "build" else 10
             if not (5 <= len(tasks) <= max_tasks):
                 errors.append(f"{skill}: need 5-{max_tasks} tasks, found {len(tasks)}")
             if not (2 <= len(hold) <= 3):
@@ -957,6 +986,20 @@ def grade_job(job_info):
                 grade.pop("proof", None)
                 if grade and not all_passed(grade):
                     ok_job = False
+    if not missing and "review_line" in task["checks"]:
+        review_ok = False
+        detail = {"reason": "missing", "lines": []}
+        for turn in range(1, len(task["turns"]) + 1):
+            reply = collect_reply(job, turn) or ""
+            ok, detail = check_review_line(reply)
+            if ok:
+                review_ok = True
+                break
+        if turns_out:
+            turns_out[-1]["grade"]["review_line"] = {"pass": review_ok, **detail}
+            turns_out[-1]["pass"] = all_passed(turns_out[-1]["grade"])
+        if not review_ok:
+            ok_job = False
     return {
         "skill": job_info["skill"],
         "side": job_info["side"],
@@ -1462,6 +1505,25 @@ def cmd_selftest(_args):
         errors.append("copied guard missed a majority of identical pairs")
     if replies_copied(7, 15):
         errors.append("copied guard fired below a majority")
+    ok, detail = check_review_line(
+        "> **Verdict:** Farewell is in.\n\n"
+        "Review: subagent rev-1, pass, ran python3 -m pytest -q.\n"
+    )
+    if not ok:
+        errors.append(f"review_line missed a separate reviewer: {detail}")
+    ok, _ = check_review_line(
+        "> **Verdict:** Farewell is in.\n\nReview: self-review, pass, read the diff.\n"
+    )
+    if ok:
+        errors.append("review_line accepted builder self-review")
+    ok, _ = check_review_line("> **Verdict:** Farewell is in.\n\nLooks good.\n")
+    if ok:
+        errors.append("review_line missed a missing Review line")
+    ok, _ = check_review_line(
+        "> **Verdict:** Not ready.\n\nReview: not run, no second agent.\n"
+    )
+    if ok:
+        errors.append("review_line accepted Review: not run")
     if not head_hard_majority_fail(
         [
             {"base_ok": True, "head_ok": False},
